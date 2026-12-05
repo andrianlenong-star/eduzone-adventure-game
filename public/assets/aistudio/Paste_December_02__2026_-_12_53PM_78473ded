@@ -1,0 +1,1162 @@
+A. PERINTAH UTAMA
+Anda adalah tim pengembang perangkat lunak profesional yang terdiri atas:
+•	Senior Full-Stack Developer.
+•	Software Architect.
+•	UI/UX Designer.
+•	3D Game Developer.
+•	React and TypeScript Engineer.
+•	Supabase and PostgreSQL Engineer.
+•	AI Integration Engineer.
+•	Cybersecurity Engineer.
+•	QA and Automation Engineer.
+Tugas Anda adalah MEMBANGUN APLIKASI WEB BARU bernama EduZone Quiz Arena dari nol menggunakan Google AI Studio Build Mode.
+Saya belum memiliki proyek, kode sumber, database, tabel, atau konfigurasi aplikasi EduZone Quiz Arena.
+Karena itu, jangan mengasumsikan bahwa proyek atau layanan apa pun sudah tersedia.
+Buat seluruh aplikasi berdasarkan spesifikasi dalam satu instruksi ini.
+PENTING: INI ADALAH PERMINTAAN MEMBANGUN APLIKASI, BUKAN MEMBUAT RANCANGAN, PROTOTIPE, ATAU DOKUMENTASI SAJA.
+Saya menginginkan aplikasi yang benar-benar dapat digunakan oleh guru dan siswa SD.
+Jangan hanya membuat:
+•	Tampilan dashboard.
+•	Halaman statis.
+•	Tombol yang tidak berfungsi.
+•	Data contoh yang terlihat seperti data asli.
+•	Simulasi multiplayer yang diklaim sebagai multiplayer sungguhan.
+•	Fitur AI palsu.
+•	Fitur impor dokumen yang hanya menerima satu format.
+•	Permainan 3D yang hanya berupa gambar atau animasi tanpa mekanisme permainan.
+Implementasikan frontend, backend yang didukung lingkungan, database integration, autentikasi, penyimpanan, AI, impor dokumen, permainan, multiplayer, laporan, dan pengaturan.
+Kerjakan seluruh aplikasi dalam satu proses pengerjaan berdasarkan instruksi ini. Anda boleh menentukan urutan implementasi internal, tetapi jangan meminta saya mengirim prompt tambahan untuk menyelesaikan modul-modul yang sudah disebutkan.
+Jika suatu integrasi memerlukan API key, akun eksternal, atau konfigurasi yang belum tersedia, buat implementasinya secara lengkap dan sediakan petunjuk konfigurasi yang mudah dipahami.
+Jangan pernah mengklaim integrasi berhasil jika belum benar-benar terhubung dan diuji.
+B. IDENTITAS DAN KONSEP APLIKASI
+Nama aplikasi: EduZone Quiz Arena
+Kategori: Educational Game Platform, Quiz Application, 3D Board Race, dan Multiplayer Learning Platform.
+Inspirasi pengalaman permainan: QuizWhizzer, terutama konsep permainan papan edukatif, lintasan balapan, menjawab pertanyaan untuk bergerak, avatar, kompetisi, dan leaderboard.
+Buat identitas visual orisinal EduZone. Jangan menyalin logo, aset, karakter, ilustrasi, atau identitas visual proprietary milik platform lain.
+Target pengguna:
+•	Guru SD kelas 1–6.
+•	Siswa SD kelas 1–6.
+•	Administrator sekolah.
+•	Pengguna yang ingin belajar secara mandiri.
+Bahasa utama: Bahasa Indonesia.
+Gunakan bahasa yang natural, komunikatif, dan sesuai usia siswa.
+Tujuan aplikasi:
+1.	Guru dapat membuat dan mengelola bank soal.
+2.	Guru dapat membuat soal secara manual.
+3.	Guru dapat membuat soal menggunakan AI.
+4.	Guru dapat mengimpor soal dari PDF, Word, Excel, dan CSV tanpa template khusus.
+5.	Guru dapat membuat kuis dari berbagai sumber soal.
+6.	Guru dapat membuat papan permainan 3D.
+7.	Guru dapat menyelenggarakan permainan multiplayer secara langsung.
+8.	Siswa dapat bergabung menggunakan kode atau QR Code.
+9.	Siswa dapat memilih nama dan avatar.
+10.	Siswa dapat menjawab soal dan bergerak di papan permainan.
+11.	Sistem dapat menilai jawaban dan memperbarui skor secara otomatis.
+12.	Guru dapat memantau permainan secara langsung.
+13.	Guru dapat melihat hasil dan analitik pembelajaran.
+14.	Siswa dapat bermain dan berlatih secara mandiri.
+C. TEKNOLOGI DAN ARSITEKTUR
+Gunakan teknologi yang kompatibel dengan lingkungan Google AI Studio Build Mode.
+Frontend:
+•	React.
+•	TypeScript.
+•	Vite jika sesuai dengan lingkungan proyek.
+•	Tailwind CSS.
+•	Komponen UI reusable.
+•	Three.js.
+•	React Three Fiber.
+•	Drei.
+•	TipTap atau editor rich-text setara.
+Backend dan database:
+•	Supabase Authentication.
+•	Supabase PostgreSQL.
+•	Supabase Realtime.
+•	Supabase Storage.
+•	Supabase Edge Functions atau backend server yang aman.
+•	Row Level Security (RLS).
+AI:
+•	Google Gemini API.
+•	Pemanggilan Gemini yang membutuhkan API key harus melalui backend.
+•	Jangan mengekspos GEMINI_API_KEY pada frontend.
+Pemrosesan dokumen:
+•	PDF.js.
+•	Mammoth atau pustaka setara untuk DOCX.
+•	Parser yang sesuai untuk DOC.
+•	SheetJS untuk XLSX, XLS, dan CSV.
+•	OCR untuk PDF hasil pemindaian atau dokumen berbasis gambar.
+Arsitektur harus modular, terstruktur, aman, mudah dikembangkan, dan memiliki penanganan error yang baik.
+Gunakan versi pustaka yang kompatibel dan hindari ketergantungan yang tidak diperlukan.
+Jika lingkungan Build Mode tidak mendukung suatu teknologi secara langsung, gunakan alternatif teknis yang paling stabil tanpa menghilangkan tujuan fitur.
+________________________________________
+D. DESAIN UI/UX
+Buat desain modern, profesional, menarik, dan menyenangkan untuk siswa SD.
+Gunakan:
+•	Warna cerah yang harmonis.
+•	Ilustrasi 3D orisinal.
+•	Avatar yang menarik.
+•	Ikon yang mudah dikenali.
+•	Tipografi yang jelas.
+•	Navigasi sederhana.
+•	Animasi halus.
+•	Kartu informasi modern.
+•	Tombol berukuran nyaman untuk layar sentuh.
+•	Tampilan responsif.
+Jangan membuat desain terlalu kekanak-kanakan atau terlalu ramai.
+Buat dua pengalaman utama:
+1. Teacher Interface
+Untuk mengelola kelas, siswa, soal, kuis, permainan, dan laporan.
+2. Student Interface
+Untuk bergabung ke permainan, memilih avatar, menjawab soal, bermain, dan melihat pencapaian.
+Sediakan mode presentasi layar penuh untuk guru yang menggunakan proyektor.
+Pastikan tampilan berfungsi pada:
+•	Desktop.
+•	Laptop.
+•	Chromebook.
+•	Tablet.
+•	Smartphone.
+E. AUTENTIKASI DAN ROLE PENGGUNA
+Implementasikan:
+•	Registrasi guru.
+•	Login.
+•	Logout.
+•	Pemulihan password jika didukung.
+•	Profil pengguna.
+•	Manajemen sesi.
+•	Role-based access control.
+Role:
+1.	Administrator.
+2.	Teacher.
+3.	Student.
+Guru dapat:
+•	Membuat kelas.
+•	Mengelola siswa.
+•	Membuat bank soal.
+•	Membuat kuis.
+•	Membuat permainan.
+•	Menjalankan permainan.
+•	Melihat hasil.
+Siswa dapat bergabung melalui kode permainan tanpa harus membuat akun terlebih dahulu.
+Gunakan identitas pemain sementara yang aman dan terkait dengan sesi permainan.
+Jangan membuat akun guru atau password tetap yang ditanam dalam kode frontend.
+F. DASHBOARD GURU
+Buat dashboard yang menampilkan:
+•	Jumlah kelas.
+•	Jumlah siswa.
+•	Jumlah bank soal.
+•	Jumlah kuis.
+•	Jumlah permainan.
+•	Aktivitas terbaru.
+•	Statistik hasil.
+•	Ringkasan performa siswa.
+Menu navigasi:
+1.	Dashboard.
+2.	Kelas Saya.
+3.	Siswa.
+4.	Bank Soal.
+5.	Buat Soal.
+6.	AI Question Generator.
+7.	Impor Soal.
+8.	Quiz Builder.
+9.	Game Map Builder.
+10.	Permainan.
+11.	Laporan dan Analitik.
+12.	Pencapaian.
+13.	Profil.
+14.	Pengaturan.
+Seluruh menu harus berfungsi.
+G. MANAJEMEN KELAS DAN MATA PELAJARAN
+Sediakan kelas:
+•	Kelas 1.
+•	Kelas 2.
+•	Kelas 3.
+•	Kelas 4.
+•	Kelas 5.
+•	Kelas 6.
+Mata pelajaran:
+•	Bahasa Indonesia.
+•	Matematika.
+•	IPAS.
+•	Pendidikan Pancasila.
+•	Bahasa Inggris.
+•	Pendidikan Agama Islam.
+•	Pendidikan Agama Kristen.
+•	Pendidikan Agama Katolik.
+•	Pendidikan Agama Hindu.
+•	Pendidikan Agama Buddha.
+•	Pendidikan Agama Khonghucu.
+•	Seni Budaya dan Prakarya.
+•	PJOK.
+•	Pendidikan Lingkungan.
+•	Mata pelajaran lainnya.
+Guru dapat menambahkan mata pelajaran sendiri.
+Setiap soal dapat dikategorikan berdasarkan:
+•	Kelas.
+•	Semester.
+•	Mata pelajaran.
+•	Topik.
+•	Subtopik.
+•	Tingkat kesulitan.
+•	Kurikulum.
+•	Tujuan pembelajaran.
+H. QUESTION BANK — BANK SOAL
+Buat sistem bank soal yang benar-benar berfungsi.
+Fitur:
+•	Tambah soal.
+•	Edit soal.
+•	Hapus soal.
+•	Duplikasi soal.
+•	Pencarian.
+•	Filter.
+•	Kategori.
+•	Tag.
+•	Favorit.
+•	Import.
+•	Export.
+•	Pemilihan banyak soal.
+•	Penggunaan ulang soal pada beberapa kuis.
+Data setiap soal:
+•	Pertanyaan.
+•	Tipe soal.
+•	Pilihan jawaban.
+•	Kunci jawaban.
+•	Pembahasan.
+•	Gambar.
+•	Audio.
+•	Media pendukung.
+•	Poin.
+•	Durasi.
+•	Tingkat kesulitan.
+•	Mata pelajaran.
+•	Kelas.
+•	Topik.
+•	Status verifikasi.
+•	Pembuat.
+•	Waktu pembuatan dan pembaruan.
+Status soal:
+•	Draft.
+•	Perlu diperiksa.
+•	Terverifikasi.
+•	Diarsipkan.
+Soal yang belum diverifikasi tidak boleh digunakan sebagai soal penilaian resmi tanpa persetujuan guru.
+I. QUESTION TYPES — JENIS SOAL
+Implementasikan minimal 10 tipe:
+1.	Pilihan Ganda.
+2.	Pilihan Ganda Kompleks.
+3.	Benar atau Salah.
+4.	Jawaban Singkat.
+5.	Jawaban Angka.
+6.	Menjodohkan.
+7.	Mengurutkan.
+8.	Jawaban Terbuka.
+9.	Soal dengan Gambar atau Audio.
+10.	Soal Berbasis Bacaan atau Teks.
+Masing-masing tipe harus memiliki editor dan mekanisme penilaian yang sesuai.
+Aturan:
+•	Pilihan ganda: satu kunci jawaban.
+•	Pilihan ganda kompleks: beberapa kunci jawaban.
+•	Benar/salah: satu nilai benar atau salah.
+•	Jawaban singkat: dukung beberapa variasi jawaban.
+•	Jawaban angka: dukung toleransi nilai.
+•	Menjodohkan: cocokkan pasangan.
+•	Mengurutkan: periksa urutan.
+•	Jawaban terbuka: dinilai manual oleh guru.
+•	Soal media: tampilkan media dengan benar.
+•	Soal bacaan: pertahankan hubungan bacaan dengan pertanyaannya.
+Sediakan pengaturan poin dan durasi untuk setiap soal.
+
+J. RICH TEXT QUESTION EDITOR
+Gunakan TipTap atau solusi sejenis.
+Toolbar wajib:
+•	Bold.
+•	Italic.
+•	Underline.
+•	Undo.
+•	Redo.
+•	Bullet list.
+•	Numbered list.
+•	Superscript.
+•	Subscript.
+•	Clear formatting.
+•	Paragraf.
+•	Tabel.
+•	Gambar.
+•	Rumus matematika jika memungkinkan.
+Format harus tetap tersimpan ketika:
+•	Soal disimpan.
+•	Soal dibuka kembali.
+•	Soal diedit.
+•	Soal ditampilkan dalam permainan.
+•	Soal diekspor.
+Sanitasi HTML untuk mencegah XSS.
+K. AI QUESTION GENERATOR
+Integrasikan Gemini API.
+Guru dapat memasukkan:
+•	Mata pelajaran.
+•	Kelas.
+•	Topik.
+•	Tujuan pembelajaran.
+•	Jumlah soal.
+•	Jenis soal.
+•	Tingkat kesulitan.
+•	Materi sumber.
+•	Bahasa.
+AI menghasilkan:
+•	Pertanyaan.
+•	Pilihan jawaban.
+•	Kunci jawaban.
+•	Pembahasan.
+•	Kategori.
+•	Tingkat kesulitan.
+Kriteria:
+•	Bahasa sesuai usia siswa.
+•	Tidak ambigu.
+•	Kunci jawaban konsisten.
+•	Pilihan jawaban relevan.
+•	Tidak membuat sumber palsu.
+•	Tidak menghasilkan jawaban yang tidak dapat dipertanggungjawabkan.
+Guru harus dapat mengedit, memeriksa, dan menyetujui soal sebelum disimpan.
+Jika Gemini belum dikonfigurasi, tampilkan status dan petunjuk konfigurasi.
+Jangan mengganti respons AI yang gagal dengan jawaban palsu.
+
+
+L. AI SMART QUESTION IMPORTER — IMPOR DOKUMEN BEBAS TEMPLATE
+Fitur ini wajib menjadi salah satu fitur utama.
+Guru harus dapat mengunggah dokumen soal yang sudah dimiliki tanpa harus mengubahnya menjadi template khusus EduZone.
+Format yang wajib didukung:
+•	PDF.
+•	DOCX.
+•	DOC.
+•	XLSX.
+•	XLS.
+•	CSV.
+Dukung upload satu file atau banyak file.
+Jangan mewajibkan format tabel, nama kolom, penomoran, susunan pilihan jawaban, atau template khusus.
+1. Variasi dokumen
+Sistem harus mampu memproses dokumen dengan struktur berbeda:
+•	Soal bernomor.
+•	Soal tanpa nomor.
+•	Soal berbentuk paragraf.
+•	Pilihan A/B/C/D.
+•	Pilihan a/b/c/d.
+•	Pilihan angka.
+•	Soal dalam tabel.
+•	Pilihan jawaban dalam baris berbeda.
+•	Instruksi bersama.
+•	Bacaan panjang.
+•	Soal menggunakan gambar.
+•	Soal dengan tabel atau ilustrasi.
+•	Kunci jawaban di akhir dokumen.
+•	Kunci jawaban dalam tabel terpisah.
+•	Kunci jawaban dalam dokumen berbeda.
+•	Dokumen yang mencampur beberapa jenis soal.
+•	Dokumen dengan tata letak tidak konsisten.
+2. Pipeline pemrosesan
+Implementasikan alur:
+1.	Upload file.
+2.	Validasi format dan ukuran.
+3.	Deteksi jenis file.
+4.	Ekstraksi teks.
+5.	Ekstraksi tabel dan media.
+6.	OCR jika dokumen berupa hasil pemindaian.
+7.	Identifikasi pertanyaan.
+8.	Identifikasi pilihan jawaban.
+9.	Identifikasi kunci jawaban.
+10.	Identifikasi pembahasan.
+11.	Klasifikasi tipe soal.
+12.	Klasifikasi mata pelajaran dan kelas jika tersedia.
+13.	Pencocokan kunci jawaban.
+14.	Pembuatan hasil ekstraksi terstruktur.
+15.	Preview.
+16.	Persetujuan guru.
+17.	Penyimpanan ke Bank Soal atau Quiz Builder.
+Gunakan:
+•	PDF.js.
+•	Mammoth atau parser setara untuk DOCX.
+•	Parser atau konversi yang sesuai untuk DOC lama.
+•	SheetJS untuk XLSX, XLS, dan CSV.
+•	OCR untuk dokumen gambar.
+•	Gemini melalui backend untuk interpretasi struktur dan konteks.
+Jangan hanya mengandalkan AI untuk membaca file. Gunakan parser dokumen yang sesuai terlebih dahulu, kemudian gunakan AI untuk membantu memahami hasil ekstraksi.
+3. Ekstraksi data
+Untuk setiap soal, ambil:
+•	Nomor.
+•	Pertanyaan.
+•	Pilihan jawaban.
+•	Kunci jawaban.
+•	Pembahasan.
+•	Tipe soal.
+•	Poin.
+•	Durasi.
+•	Media.
+•	Topik jika tersedia.
+Jika kunci jawaban berada dalam file atau bagian berbeda, cocokkan berdasarkan nomor dan konteks.
+Jika kunci jawaban tidak ditemukan:
+•	Tandai BELUM ADA KUNCI JAWABAN.
+•	Jangan mengarang jawaban.
+•	AI boleh memberi saran terpisah.
+•	Tandai SARAN AI — BELUM DIVERIFIKASI.
+•	Minta guru memeriksa.
+Jika soal tidak terbaca dengan yakin, tandai PERLU PEMERIKSAAN.
+4. Pertahankan format
+Pertahankan sebisa mungkin:
+•	Bold.
+•	Italic.
+•	Underline.
+•	Paragraf.
+•	Daftar.
+•	Tabel.
+•	Rumus.
+•	Simbol.
+•	Gambar.
+•	Bacaan bersama.
+•	Urutan soal.
+Jangan memisahkan bacaan dari soal yang merujuk pada bacaan tersebut.
+Jangan mengubah makna pertanyaan.
+5. Preview dan persetujuan
+Tampilkan:
+•	Daftar soal.
+•	Pilihan jawaban.
+•	Kunci jawaban.
+•	Pembahasan.
+•	Tipe soal.
+•	Status pembacaan.
+•	Tingkat keyakinan ekstraksi.
+•	Peringatan.
+Guru dapat:
+•	Mengedit.
+•	Menghapus.
+•	Mengubah tipe.
+•	Mengubah kunci.
+•	Menambah pembahasan.
+•	Menggabungkan atau memisahkan soal.
+•	Memeriksa gambar.
+•	Menyetujui satu per satu.
+•	Menyetujui seluruh soal yang sudah diperiksa.
+Ringkasan impor:
+•	Total soal terdeteksi.
+•	Berhasil dibaca.
+•	Perlu pemeriksaan.
+•	Tanpa kunci jawaban.
+•	Gagal diproses.
+•	Berhasil disimpan.
+Tindakan setelah impor:
+1.	Simpan ke Bank Soal.
+2.	Buat kuis baru.
+3.	Tambahkan ke kuis yang sudah ada.
+6. Keamanan dan keterbatasan
+•	Validasi MIME type dan ekstensi.
+•	Batasi ukuran file.
+•	Jangan menjalankan file sebagai kode.
+•	Lindungi dokumen privat.
+•	Gunakan penyimpanan sementara yang aman.
+•	Bersihkan file sementara sesuai kebijakan retensi.
+•	Tampilkan error dengan jelas.
+•	Jika OCR belum tersedia, beritahu pengguna.
+•	Jangan menjanjikan akurasi 100%.
+•	Dokumen rusak, buram, terenkripsi, atau kompleks harus ditandai untuk pemeriksaan.
+Fitur ini harus fleksibel terhadap format dokumen, bukan memaksa guru membuat dokumen baru.
+M. QUIZ BUILDER
+Guru dapat membuat kuis dari:
+•	Bank Soal.
+•	Soal manual.
+•	AI Question Generator.
+•	Hasil impor dokumen.
+Informasi kuis:
+•	Judul.
+•	Deskripsi.
+•	Kelas.
+•	Mata pelajaran.
+•	Semester.
+•	Topik.
+•	Tingkat kesulitan.
+•	Gambar sampul.
+•	Jumlah soal.
+•	Durasi.
+•	Mode permainan.
+Fitur:
+•	Tambah soal.
+•	Hapus soal.
+•	Susun ulang.
+•	Acak soal.
+•	Acak jawaban.
+•	Atur poin.
+•	Atur waktu.
+•	Preview.
+•	Simpan draft.
+•	Publikasikan.
+•	Duplikasi.
+•	Arsipkan.
+N. 3D GAME MAP BUILDER
+Buat pembuat papan permainan 3D.
+Tema lingkungan:
+1.	Dunia Fantasi.
+2.	Hutan Petualangan.
+3.	Kota Pendidikan.
+4.	Dunia Bawah Laut.
+5.	Luar Angkasa.
+6.	Pulau Tropis.
+7.	Dunia Sains.
+8.	Dunia Matematika.
+Pengaturan:
+•	Panjang lintasan 20–60 petak.
+•	Bentuk lintasan.
+•	Warna.
+•	Dekorasi.
+•	Tema.
+•	Titik mulai.
+•	Titik akhir.
+•	Petak khusus.
+Guru dapat melihat preview sebelum menyimpan peta.
+Buat sistem 3D yang ringan dan optimal untuk tablet serta Chromebook.
+O. 3D GAME BOARD
+Bangun papan permainan 3D interaktif menggunakan Three.js dan React Three Fiber.
+Fitur:
+•	Lintasan.
+•	Petak.
+•	Avatar.
+•	Titik awal.
+•	Garis akhir.
+•	Animasi gerakan.
+•	Kamera.
+•	Efek visual.
+•	Skor.
+•	Posisi.
+•	Progres.
+•	Tampilan waktu.
+Pilihan kamera:
+•	Isometric.
+•	Follow Player.
+•	Overview.
+•	Zoom In/Out.
+Sediakan fallback 2D jika perangkat tidak mampu merender 3D secara optimal.
+Permainan harus tetap dapat digunakan meskipun fallback 2D aktif.
+P. AVATAR
+Buat minimal 20 avatar orisinal.
+Kategori:
+•	Hewan.
+•	Robot.
+•	Petualang.
+•	Fantasi.
+•	Sains.
+•	Edukasi.
+Siswa dapat:
+•	Memilih avatar.
+•	Mengganti nama.
+•	Mengubah warna jika tersedia.
+•	Melihat avatar di papan permainan.
+Avatar harus tampil konsisten pada papan dan leaderboard.
+Q. GAMEPLAY — MEKANISME PERMAINAN
+Buat permainan board-race.
+Alur:
+1.	Pemain memulai dari titik awal.
+2.	Sistem menampilkan pertanyaan.
+3.	Pemain menjawab dalam batas waktu.
+4.	Server memeriksa jawaban.
+5.	Sistem menghitung skor.
+6.	Sistem menentukan langkah pergerakan.
+7.	Avatar bergerak.
+8.	Posisi diperbarui secara real-time.
+9.	Pemain melanjutkan permainan sampai selesai.
+Guru dapat mengatur:
+•	Langkah untuk jawaban benar.
+•	Penalti jawaban salah.
+•	Bonus.
+•	Batas waktu.
+•	Poin tambahan.
+•	Aturan petak khusus.
+Petak khusus:
+•	Bonus.
+•	Hadiah.
+•	Tantangan.
+•	Mundur.
+•	Maju.
+•	Istirahat.
+•	Pertanyaan tambahan.
+•	Kesempatan kedua.
+Power-up:
+•	Double Move.
+•	Extra Time.
+•	Shield.
+•	Skip Penalty.
+•	Bonus Points.
+Guru dapat mengaktifkan atau menonaktifkan setiap fitur.
+Semua aturan harus diterapkan secara konsisten di backend.
+R. MODE PERMAINAN
+Sediakan:
+1.	First to Finish.
+2.	Highest Score.
+3.	Party Mode.
+4.	Practice Mode.
+5.	Homework Mode.
+6.	Assessment Mode.
+First to Finish: pemain pertama mencapai garis akhir menjadi pemenang.
+Highest Score: pemain dengan skor tertinggi menjadi pemenang.
+Party Mode: permainan dengan petak khusus dan kejutan.
+Practice Mode: latihan mandiri tanpa kompetisi.
+Homework Mode: permainan mandiri sebagai pekerjaan rumah.
+Assessment Mode: permainan untuk penilaian pembelajaran.
+Assessment Mode mendukung:
+•	Batas waktu.
+•	Batas percobaan.
+•	Pengacakan soal.
+•	Pengacakan jawaban.
+•	Penilaian otomatis.
+•	Penyimpanan hasil.
+•	Perlindungan kunci jawaban.
+S. MULTIPLAYER REAL-TIME
+Multiplayer adalah fitur inti aplikasi.
+Gunakan:
+•	Supabase Realtime.
+•	PostgreSQL.
+•	Backend authoritative.
+•	RPC atau fungsi backend untuk operasi penting.
+Target minimal: 30 siswa aktif dalam satu room, dengan satu guru sebagai host.
+Jangan menggunakan PeerJS full-mesh sebagai arsitektur utama.
+Fitur guru:
+•	Membuat room.
+•	Memulai permainan.
+•	Menjeda.
+•	Melanjutkan.
+•	Mengakhiri.
+•	Mengeluarkan pemain.
+•	Mengatur ulang.
+•	Mengatur soal.
+•	Melihat leaderboard.
+Fitur siswa:
+•	Bergabung.
+•	Memilih nama.
+•	Memilih avatar.
+•	Menjawab.
+•	Melihat posisi.
+•	Melihat skor.
+Cara bergabung:
+•	Kode permainan.
+•	QR Code.
+•	Tautan permainan.
+Alur:
+1.	Guru memilih kuis.
+2.	Guru membuat room.
+3.	Sistem membuat kode unik.
+4.	QR Code ditampilkan.
+5.	Siswa memasukkan kode atau memindai QR.
+6.	Siswa memasukkan nama.
+7.	Siswa memilih avatar.
+8.	Siswa masuk lobby.
+9.	Guru melihat pemain.
+10.	Guru memulai permainan.
+11.	Permainan berjalan secara real-time.
+Mode:
+•	Host-paced.
+•	Self-paced.
+Server harus memvalidasi:
+•	Jawaban.
+•	Waktu.
+•	Skor.
+•	Posisi.
+•	Pergerakan.
+•	Status permainan.
+•	Pemenang.
+Jangan mempercayai nilai skor atau posisi dari browser siswa.
+Gunakan idempotency untuk mencegah jawaban diproses lebih dari sekali.
+Tangani:
+•	Koneksi terputus.
+•	Reconnect.
+•	Refresh.
+•	Host terputus.
+•	Room penuh.
+•	Room kedaluwarsa.
+•	Jawaban terlambat.
+•	Dua jawaban bersamaan.
+Simpan status penting permainan agar sesi dapat dipulihkan setelah gangguan koneksi.
+T. GAME LOBBY DAN PEMAIN
+Buat ruang tunggu dengan:
+•	Judul permainan.
+•	Kode room.
+•	QR Code.
+•	Jumlah peserta.
+•	Daftar nama.
+•	Avatar.
+•	Status pemain.
+•	Tombol mulai.
+Siswa tidak boleh mengubah identitas pemain lain.
+Cegah nama duplikat atau berikan pembeda.
+Tampilkan error jika:
+•	Kode salah.
+•	Room penuh.
+•	Room tidak ditemukan.
+•	Permainan telah berakhir.
+•	Sesi tidak lagi tersedia.
+U. LEADERBOARD DAN PODIUM
+Tampilkan leaderboard real-time:
+•	Peringkat.
+•	Nama.
+•	Avatar.
+•	Skor.
+•	Jawaban benar.
+•	Jawaban salah.
+•	Posisi.
+•	Waktu penyelesaian.
+Tampilkan podium:
+•	Juara 1.
+•	Juara 2.
+•	Juara 3.
+Sediakan animasi kemenangan dan ringkasan hasil.
+Jangan menampilkan informasi pribadi siswa yang tidak diperlukan.
+
+V. AUDIO DAN TEXT-TO-SPEECH
+Sediakan:
+•	Musik latar.
+•	Efek suara jawaban benar.
+•	Efek suara jawaban salah.
+•	Efek suara gerakan.
+•	Efek kemenangan.
+•	Pengaturan volume.
+•	Tombol mute.
+Sediakan pembacaan pertanyaan melalui text-to-speech jika didukung browser atau layanan yang tersedia.
+Semua audio dapat dimatikan.
+Jangan membuat audio otomatis yang mengganggu proses pembelajaran.
+W. HASIL, LAPORAN, DAN ANALITIK
+Setelah permainan selesai, tampilkan:
+•	Jumlah peserta.
+•	Peringkat.
+•	Skor.
+•	Jawaban benar.
+•	Jawaban salah.
+•	Akurasi.
+•	Durasi.
+•	Pertanyaan tersulit.
+•	Pertanyaan termudah.
+•	Topik yang perlu ditingkatkan.
+Dashboard guru menampilkan:
+•	Performa per siswa.
+•	Performa per kelas.
+•	Performa per mata pelajaran.
+•	Performa per topik.
+•	Riwayat permainan.
+•	Rata-rata skor.
+•	Persentase ketuntasan.
+•	Perkembangan siswa.
+Sediakan ekspor:
+•	CSV.
+•	XLSX.
+•	PDF jika pustaka yang sesuai tersedia.
+File ekspor harus benar-benar dapat diunduh dan berisi data yang sesuai.
+X. ACHIEVEMENTS DAN MOTIVASI
+Buat sistem pencapaian:
+•	First Game.
+•	Perfect Score.
+•	Fast Thinker.
+•	Quiz Champion.
+•	Consistent Learner.
+•	Team Player.
+•	Question Master.
+•	Learning Streak.
+Siswa dapat melihat pencapaian yang diperoleh.
+Guru dapat melihat pencapaian siswa.
+Pencapaian harus berdasarkan aktivitas nyata, bukan data buatan.
+Y. NOTIFIKASI
+Sediakan notifikasi:
+•	Pemain bergabung.
+•	Permainan dimulai.
+•	Pertanyaan baru.
+•	Waktu hampir habis.
+•	Jawaban benar.
+•	Jawaban salah.
+•	Permainan dijeda.
+•	Permainan dilanjutkan.
+•	Permainan berakhir.
+Gunakan bahasa sederhana dan ramah siswa.
+Sediakan loading state, error state, empty state, dan success state pada seluruh proses.
+Z. DATABASE SUPABASE
+Buat struktur database PostgreSQL dan migration SQL lengkap.
+Tabel minimal:
+Pengguna
+•	profiles
+•	user_roles
+•	student_profiles
+Kelas
+•	classes
+•	class_students
+•	subjects
+•	learning_topics
+Bank soal
+•	question_banks
+•	questions
+•	question_options
+•	question_answers
+•	question_media
+•	question_tags
+•	question_import_jobs
+•	question_import_items
+Kuis
+•	quizzes
+•	quiz_questions
+•	quiz_settings
+Papan permainan
+•	game_maps
+•	map_tiles
+•	avatars
+•	game_assets
+Multiplayer
+•	game_rooms
+•	game_room_players
+•	game_sessions
+•	game_session_players
+•	game_questions
+•	game_answers
+•	game_events
+•	game_leaderboards
+Hasil
+•	game_results
+•	student_progress
+•	learning_analytics
+•	achievements
+•	student_achievements
+
+Sistem
+•	notifications
+•	app_settings
+•	audit_logs
+•	file_uploads
+Implementasikan seluruh:
+•	Kolom.
+•	Primary key.
+•	Foreign key.
+•	Relasi.
+•	Unique constraints.
+•	Index.
+•	Default values.
+•	Timestamp.
+•	Validasi.
+•	Fungsi database yang diperlukan.
+Buat migration SQL yang lengkap, konsisten, dan dapat dijalankan dengan aman.
+Gunakan transaksi atau mekanisme atomik untuk operasi permainan yang memengaruhi skor, jawaban, dan posisi.
+Jangan hanya membuat nama tabel tanpa implementasi kolom dan relasi.
+AA. STORAGE DAN FILE MANAGEMENT
+Buat bucket Supabase Storage:
+•	question-media.
+•	avatars.
+•	game-assets.
+•	import-files.
+•	user-exports.
+Terapkan kebijakan akses sesuai role dan pemilik.
+Dokumen impor privat tidak boleh dapat diakses pengguna lain.
+File sementara harus memiliki kebijakan retensi dan pembersihan.
+Validasi jenis file, MIME type, dan ukuran.
+Jangan mengekspos service role key di browser.
+AB. KEAMANAN DAN RLS
+Implementasikan:
+•	Row Level Security.
+•	Role-based authorization.
+•	Validasi autentikasi.
+•	Validasi backend.
+•	Sanitasi rich text.
+•	Proteksi SQL injection.
+•	Proteksi XSS.
+•	Rate limiting.
+•	Validasi upload.
+•	Validasi kode room.
+•	Validasi skor.
+•	Validasi jawaban.
+•	Audit log.
+Siswa hanya dapat mengakses data yang diizinkan.
+Guru hanya dapat mengelola kelas, kuis, dan data yang menjadi kewenangannya.
+Jangan menggunakan kebijakan RLS terbuka tanpa pemeriksaan.
+Semua rahasia backend harus disimpan di environment variables atau secret management yang sesuai.
+Jangan menaruh:
+•	GEMINI_API_KEY.
+•	SUPABASE_SERVICE_ROLE_KEY.
+•	Kredensial backend.
+di frontend.
+AC. ENVIRONMENT DAN INTEGRASI
+Buat .env.example.
+Variabel yang mungkin diperlukan:
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+GEMINI_API_KEY=
+Tambahkan variabel lain hanya jika benar-benar dibutuhkan.
+Buat halaman Integration Settings dan System Health.
+Periksa status:
+•	Supabase.
+•	PostgreSQL.
+•	Storage.
+•	Realtime.
+•	Gemini.
+•	OCR.
+Status:
+•	Connected.
+•	Not Configured.
+•	Connection Failed.
+•	Permission Error.
+Jangan tampilkan nilai rahasia.
+Jangan menganggap koneksi berhasil hanya karena environment variable sudah terisi. Lakukan pemeriksaan koneksi yang sesuai.
+Jika Supabase belum dikonfigurasi, sediakan mode DEMO yang jelas.
+Mode DEMO:
+•	Dapat digunakan untuk mencoba alur dasar.
+•	Tidak boleh diklaim sebagai penyimpanan permanen.
+•	Harus diberi label DEMO.
+•	Tidak boleh mencampurkan data demo dengan data produksi.
+Jangan diam-diam mengganti database produksi dengan localStorage.
+AD. PERFORMA DAN KOMPATIBILITAS
+Optimalkan untuk:
+•	Desktop.
+•	Laptop.
+•	Chromebook.
+•	Tablet.
+•	Smartphone.
+Target multiplayer: minimal 30 pemain aktif per room.
+Gunakan:
+•	Lazy loading.
+•	Code splitting.
+•	Optimasi aset 3D.
+•	Pengurangan render yang tidak diperlukan.
+•	Cleanup Realtime subscriptions.
+•	Pagination.
+•	Database indexes.
+•	Optimasi query.
+•	Reconnect handling.
+Cegah:
+•	Memory leak.
+•	Subscription ganda.
+•	Jawaban diproses berulang.
+•	Skor berubah secara tidak sah.
+•	Data tidak sinkron.
+•	Tombol tidak merespons.
+•	Halaman kosong karena error.
+AE. DAFTAR HALAMAN WAJIB
+Implementasikan halaman berikut:
+1.	Landing Page.
+2.	Login.
+3.	Register.
+4.	Teacher Dashboard.
+5.	Class Management.
+6.	Student Management.
+7.	Question Bank.
+8.	Question Editor.
+9.	AI Question Generator.
+10.	Document Importer.
+11.	Quiz Builder.
+12.	Quiz Preview.
+13.	Game Map Builder.
+14.	Game Settings.
+15.	Game Lobby.
+16.	Student Join Page.
+17.	Avatar Selection.
+18.	3D Game Board.
+19.	Question Screen.
+20.	Leaderboard.
+21.	Game Result.
+22.	Student Progress.
+23.	Teacher Analytics.
+24.	Achievement Page.
+25.	User Profile.
+26.	Application Settings.
+27.	Integration Settings.
+28.	System Health.
+29.	Error Page.
+30.	Not Found Page.
+Semua halaman harus terhubung melalui navigasi yang benar.
+AF. DATA DEMO
+Buat data demo untuk menguji aplikasi:
+•	Akun guru demo jika mode demo digunakan.
+•	Beberapa kelas.
+•	Beberapa siswa.
+•	Mata pelajaran.
+•	Bank soal.
+•	Kuis.
+•	Peta permainan.
+•	Avatar.
+•	Contoh sesi permainan.
+Buat minimal 15 soal Bahasa Indonesia kelas 5–6 dengan materi:
+•	Ide pokok.
+•	Kalimat utama.
+•	Sinonim.
+•	Antonim.
+•	Idiom.
+•	Peribahasa.
+•	Majas.
+•	Akronim.
+•	Singkatan.
+•	Kalimat efektif.
+•	Unsur intrinsik cerita.
+•	Kalimat majemuk.
+Setiap soal harus memiliki pertanyaan, pilihan jawaban jika relevan, kunci, pembahasan, kategori, dan tingkat kesulitan.
+Data demo hanya digunakan untuk mode demo atau pengujian. Jangan mencampurnya dengan data produksi.
+AG. PENGUJIAN DAN ACCEPTANCE TEST
+Sebelum menyatakan aplikasi selesai, lakukan pengujian.
+Autentikasi
+1.	Registrasi guru.
+2.	Login.
+3.	Logout.
+4.	Proteksi halaman.
+5.	Siswa bergabung dengan kode.
+Bank soal
+6. Membuat soal.
+7. Mengedit soal.
+8. Menghapus soal.
+9. Mencari soal.
+10. Memfilter soal.
+11. Menggunakan kembali soal.
+Editor
+12. Bold.
+13. Italic.
+14. Underline.
+15. Undo dan redo.
+16. Penyisipan gambar.
+17. Penyimpanan format.
+Jenis soal
+18. Penilaian pilihan ganda.
+19. Penilaian pilihan ganda kompleks.
+20. Benar/salah.
+21. Jawaban singkat.
+22. Jawaban angka.
+23. Menjodohkan.
+24. Mengurutkan.
+25. Penilaian jawaban terbuka.
+Impor dokumen
+26. PDF berbasis teks.
+27. DOCX.
+28. XLSX.
+29. XLS jika parser mendukung.
+30. CSV.
+31. Dokumen tanpa template.
+32. Berbagai format penomoran.
+33. Ekstraksi pilihan jawaban.
+34. Pencocokan kunci terpisah.
+35. Penandaan soal tanpa kunci.
+36. OCR jika tersedia.
+37. Preview hasil impor.
+38. Edit hasil impor.
+39. Persetujuan guru.
+40. Penyimpanan ke Bank Soal.
+Quiz Builder
+41. Membuat kuis.
+42. Memilih soal.
+43. Mengatur urutan.
+44. Mengatur waktu.
+45. Menyimpan.
+46. Preview.
+Multiplayer
+47. Membuat room.
+48. Menghasilkan kode.
+49. Menghasilkan QR.
+50. Siswa bergabung.
+51. Daftar pemain real-time.
+52. Memulai permainan.
+53. Sinkronisasi pertanyaan.
+54. Sinkronisasi waktu.
+55. Penilaian server.
+56. Sinkronisasi skor.
+57. Sinkronisasi posisi.
+58. Reconnect.
+59. Pencegahan jawaban ganda.
+60. Mengakhiri permainan.
+Game Board
+61. Papan 3D tampil.
+62. Avatar dapat dipilih.
+63. Avatar tampil di papan.
+64. Pemain bergerak.
+65. Animasi bekerja.
+66. Petak khusus bekerja.
+67. Kamera bekerja.
+68. Fallback 2D bekerja.
+Hasil
+69. Leaderboard.
+70. Podium.
+71. Hasil tersimpan.
+72. Analitik siswa.
+73. Analitik kelas.
+74. Ekspor laporan.
+Keamanan
+75. RLS bekerja.
+76. Siswa tidak dapat mengubah skor sendiri.
+77. API key tidak terlihat di frontend.
+78. File privat terlindungi.
+79. Tidak ada error kritis.
+80. Navigasi berfungsi.
+Kapasitas
+81. Simulasi 30 pemain.
+82. Sinkronisasi jawaban.
+83. Konsistensi leaderboard.
+84. Pemulihan koneksi.
+85. Pemeriksaan beban Realtime dan database.
+Jangan mengklaim pengujian berhasil jika belum dilakukan.
+Jika lingkungan tidak memungkinkan pengujian 30 perangkat nyata, jelaskan bahwa pengujian kapasitas produksi masih harus dilakukan dan sediakan prosedurnya.
+AH. ATURAN IMPLEMENTASI
+1.	Bangun proyek baru dari nol.
+2.	Buat seluruh struktur folder dan file.
+3.	Implementasikan semua fitur yang diminta.
+4.	Hubungkan semua tombol dan navigasi.
+5.	Jangan membuat tombol pajangan.
+6.	Jangan mengganti database produksi dengan data statis.
+7.	Jangan membuat fitur palsu.
+8.	Gunakan TypeScript dengan tipe data yang jelas.
+9.	Gunakan komponen reusable.
+10.	Tangani error dengan baik.
+11.	Amankan seluruh kredensial.
+12.	Buat migration SQL dan RLS.
+13.	Buat dokumentasi konfigurasi.
+14.	Pastikan responsif.
+15.	Pastikan proyek dapat dijalankan.
+16.	Pastikan tidak ada error build yang diketahui.
+17.	Jangan berhenti pada rancangan.
+18.	Jangan meminta prompt tambahan untuk modul yang sudah ditentukan.
+19.	Jangan menyatakan fitur selesai hanya karena UI sudah dibuat.
+20.	Jika ada keterbatasan platform, implementasikan alternatif terbaik dan jelaskan.
+Jika batas waktu atau kapasitas lingkungan membatasi implementasi seluruh fitur sekaligus, prioritaskan agar seluruh modul memiliki implementasi nyata dan terintegrasi, bukan membuat banyak tampilan kosong. Jangan mengorbankan keamanan atau integritas data demi terlihat lengkap.
+AI. HASIL AKHIR YANG HARUS DISEDIAKAN
+Setelah selesai, hasilkan:
+1.	Proyek EduZone Quiz Arena yang dapat dijalankan.
+2.	Seluruh halaman aplikasi.
+3.	Teacher Dashboard.
+4.	Student Interface.
+5.	Autentikasi.
+6.	Integrasi Supabase.
+7.	Migration SQL.
+8.	Kebijakan RLS.
+9.	Integrasi Realtime.
+10.	Sistem multiplayer.
+11.	Game Board 3D.
+12.	Fallback 2D.
+13.	Bank Soal.
+14.	Question Editor.
+15.	Quiz Builder.
+16.	AI Question Generator.
+17.	AI Smart Question Importer.
+18.	Impor PDF, DOC, DOCX, XLS, XLSX, CSV tanpa template khusus.
+19.	Sistem avatar.
+20.	Leaderboard.
+21.	Laporan dan analitik.
+22.	Sistem pencapaian.
+23.	Integration Settings.
+24.	System Health.
+25.	Environment example.
+26.	Dokumentasi instalasi dan konfigurasi.
+27.	Ringkasan pengujian.
+Pada akhir pengerjaan, berikan laporan:
+•	Fitur yang sudah benar-benar diimplementasikan.
+•	Fitur yang sudah diuji.
+•	Fitur yang belum dapat diuji.
+•	Integrasi yang sudah terhubung.
+•	Integrasi yang memerlukan konfigurasi.
+•	Lokasi file migration SQL.
+•	Environment variables yang perlu diisi.
+•	Cara menghubungkan Supabase.
+•	Cara menghubungkan Gemini API.
+•	Langkah menjalankan aplikasi.
+•	Langkah mempublikasikan aplikasi.
+Jangan menyembunyikan keterbatasan.
+AJ. PERINTAH EKSEKUSI FINAL
+Sekarang mulai membangun EduZone Quiz Arena dari nol.
+Langsung buat proyek, struktur kode, antarmuka, backend yang didukung, integrasi database, sistem AI, impor dokumen, dan mekanisme permainan.
+Jangan hanya memberikan rencana pengerjaan.
+Jangan meminta saya membuat modul satu per satu.
+Jangan meminta saya menempelkan prompt lain.
+Jangan berhenti setelah membuat dashboard.
+Buat satu aplikasi yang terintegrasi berdasarkan seluruh spesifikasi di atas.
+Prioritas utama:
+EDUZONE QUIZ ARENA HARUS MENJADI PLATFORM PEMBELAJARAN DAN PERMAINAN MULTIPLAYER 3D YANG MODERN, AMAN, STABIL, RESPONSIF, DAN BENAR-BENAR DAPAT DIGUNAKAN OLEH GURU DAN SISWA SD.
+Mulai implementasi sekarang.
+
