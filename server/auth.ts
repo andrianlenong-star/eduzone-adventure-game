@@ -1,12 +1,22 @@
 import crypto from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
-import { db } from './db';
+import { getDataStore } from './store';
 import type { UserProfile, UserRole } from '../src/shared/types';
 
 export interface AuthedRequest extends Request {
   user?: UserProfile;
   authToken?: string;
 }
+
+const TOKEN_SECRET = crypto
+  .createHash('sha256')
+  .update(
+    process.env.AUTH_SECRET ||
+      process.env.VERCEL_PROJECT_ID ||
+      process.env.GEMINI_API_KEY ||
+      'eduzone-quiz-arena-session-secret-v1',
+  )
+  .digest();
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -23,42 +33,105 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, keyBuf);
 }
 
+function signStatelessToken(user: UserProfile, expiresAtIso: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({ user, expiresAt: expiresAtIso }),
+    'utf8',
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  return `ez1.${payload}.${sig}`;
+}
+
+function verifyStatelessToken(token: string): UserProfile | null {
+  if (!token.startsWith('ez1.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, payload, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url');
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      user?: UserProfile;
+      expiresAt?: string;
+    };
+    if (!parsed.user || !parsed.expiresAt) return null;
+    if (new Date(parsed.expiresAt).getTime() < Date.now()) return null;
+    return parsed.user;
+  } catch {
+    return null;
+  }
+}
+
 export function createSessionToken(userId: string): string {
-  const token = crypto.randomBytes(32).toString('hex');
+  const store = getDataStore();
   const now = new Date();
   const expires = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  db.prepare(
-    `INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)`,
-  ).run(token, userId, expires.toISOString(), now.toISOString());
+  const expiresIso = expires.toISOString();
+
+  let token: string;
+  if (store.isPureMemory) {
+    const user = store.findUserById(userId);
+    token = user
+      ? signStatelessToken(
+          {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            schoolName: user.schoolName ?? '',
+            avatarId: user.avatarId ?? 'av_pustaka',
+            bio: user.bio ?? '',
+            createdAt: user.createdAt,
+          },
+          expiresIso,
+        )
+      : crypto.randomBytes(32).toString('hex');
+  } else {
+    token = crypto.randomBytes(32).toString('hex');
+  }
+
+  store.createSession(token, userId, expiresIso, now.toISOString());
   return token;
 }
 
 export function getUserByToken(token: string): UserProfile | null {
   if (!token) return null;
-  const row = db
-    .prepare(
-      `SELECT u.id, u.name, u.email, u.role, u.school_name, u.avatar_id, u.bio, u.created_at, s.expires_at
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-       WHERE s.token = ?`,
-    )
-    .get(token) as Record<string, unknown> | undefined;
-
-  if (!row) return null;
-  if (new Date(String(row.expires_at)).getTime() < Date.now()) {
-    db.prepare(`DELETE FROM sessions WHERE token = ?`).run(token);
-    return null;
+  const store = getDataStore();
+  const row = store.getSessionUser(token);
+  if (row) {
+    if (new Date(row.expiresAt).getTime() < Date.now()) {
+      store.deleteSession(token);
+      return null;
+    }
+    return {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      role: row.role,
+      schoolName: row.schoolName ?? '',
+      avatarId: row.avatarId ?? 'av_pustaka',
+      bio: row.bio ?? '',
+      createdAt: row.createdAt,
+    };
   }
-  return {
-    id: String(row.id),
-    name: String(row.name),
-    email: String(row.email),
-    role: row.role as UserRole,
-    schoolName: String(row.school_name ?? ''),
-    avatarId: String(row.avatar_id ?? 'av_pustaka'),
-    bio: String(row.bio ?? ''),
-    createdAt: String(row.created_at),
-  };
+
+  // Stateless HMAC fallback for multi-container serverless environments
+  if (store.isPureMemory && token.startsWith('ez1.')) {
+    const verifiedUser = verifyStatelessToken(token);
+    if (verifiedUser) {
+      store.ensureUserExists(verifiedUser);
+      return verifiedUser;
+    }
+  }
+
+  return null;
 }
 
 export function extractBearerToken(req: Request): string {
@@ -85,7 +158,9 @@ export function requireAuth(req: AuthedRequest, res: Response, next: NextFunctio
   const token = extractBearerToken(req);
   const user = getUserByToken(token);
   if (!user) {
-    res.status(401).json({ error: 'Sesi login tidak valid atau telah berakhir. Silakan masuk kembali.' });
+    res
+      .status(401)
+      .json({ error: 'Sesi login tidak valid atau telah berakhir. Silakan masuk kembali.' });
     return;
   }
   req.user = user;

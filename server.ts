@@ -14,7 +14,7 @@ const PORT = Number(process.env.PORT) || 3000;
 async function startServer() {
   const app = createApiApp();
   const httpServer = http.createServer(app);
-  attachWebSocketServer(httpServer);
+  await attachWebSocketServer(httpServer);
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({

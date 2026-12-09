@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import type { Server as HttpServer } from 'http';
-import QRCode from 'qrcode';
-import { WebSocket, WebSocketServer } from 'ws';
+import type { WebSocket, WebSocketServer } from 'ws';
 import {
   determineWinnerIds,
   evaluateMoveAndScore,
@@ -18,7 +17,7 @@ import type {
   RoomPlayer,
   RoomSettings,
 } from '../src/shared/types';
-import { db, rowToGameMap, rowToQuestion, rowToQuiz } from './db';
+import { getDataStore } from './store';
 
 interface ActiveRoom {
   state: GameRoomState;
@@ -35,6 +34,7 @@ const socketMeta = new Map<
 >();
 
 let wss: WebSocketServer | null = null;
+const WS_OPEN_READY_STATE = 1;
 
 function sanitizeQuestionsForClient(
   questions: Question[],
@@ -50,52 +50,38 @@ function sanitizeQuestionsForClient(
 }
 
 function saveRoomStateToDb(room: ActiveRoom): void {
-  db.prepare(
-    `UPDATE game_rooms SET status = ?, state_json = ?, ended_at = ? WHERE code = ?`,
-  ).run(
-    room.state.status,
-    JSON.stringify({
-      state: room.state,
-      playerTokens: Array.from(room.playerTokens.entries()),
-    }),
-    room.state.endedAt ?? null,
+  const store = getDataStore();
+  store.updateRoomRecord(
     room.state.code,
+    room.state,
+    Array.from(room.playerTokens.entries()),
   );
 }
 
 function loadRoomFromDb(code: string): ActiveRoom | null {
-  const existing = activeRooms.get(code.toUpperCase());
+  const upper = code.toUpperCase();
+  const existing = activeRooms.get(upper);
   if (existing) return existing;
 
-  const row = db
-    .prepare(`SELECT * FROM game_rooms WHERE code = ?`)
-    .get(code.toUpperCase()) as Record<string, unknown> | undefined;
-  if (!row) return null;
-
-  const parsed = JSON.parse(String(row.state_json)) as {
-    state: GameRoomState;
-    playerTokens?: Array<[string, string]>;
-  };
+  const store = getDataStore();
+  const rec = store.getRoomRecord(upper);
+  if (!rec) return null;
 
   const questions: Question[] = [];
-  for (const qId of parsed.state.questionIds) {
-    const qRow = db.prepare(`SELECT * FROM questions WHERE id = ?`).get(qId) as
-      | Record<string, unknown>
-      | undefined;
-    if (qRow) questions.push(rowToQuestion(qRow));
+  for (const qId of rec.state.questionIds) {
+    const q = store.getQuestionById(qId);
+    if (q) questions.push(q);
   }
 
-  const attemptRows = db
-    .prepare(`SELECT idempotency_key FROM answer_attempts WHERE room_code = ?`)
-    .all(code.toUpperCase()) as Array<{ idempotency_key: string }>;
+  const attemptKeys = store.getRoomAttemptKeys(upper);
 
   const room: ActiveRoom = {
-    state: parsed.state,
+    state: rec.state,
     questions,
-    playerTokens: new Map(parsed.playerTokens ?? []),
-    processedKeys: new Set(attemptRows.map((r) => r.idempotency_key)),
+    playerTokens: new Map(rec.playerTokens ?? []),
+    processedKeys: new Set(attemptKeys),
   };
-  activeRooms.set(code.toUpperCase(), room);
+  activeRooms.set(upper, room);
   return room;
 }
 
@@ -117,7 +103,7 @@ function broadcastRoomState(code: string, includeQuestions = false): void {
   const payload = JSON.stringify(payloadObj);
 
   for (const ws of clients) {
-    if (ws.readyState === WebSocket.OPEN) {
+    if (ws.readyState === WS_OPEN_READY_STATE) {
       ws.send(payload);
     }
   }
@@ -130,24 +116,17 @@ export function createGameRoom(params: {
   hostName: string;
   settings: RoomSettings;
 }): { room: GameRoomState; questions: Question[] } {
-  const quizRow = db.prepare(`SELECT * FROM quizzes WHERE id = ?`).get(params.quizId) as
-    | Record<string, unknown>
-    | undefined;
-  if (!quizRow) throw new Error('Kuis tidak ditemukan.');
-  const quiz = rowToQuiz(quizRow);
+  const store = getDataStore();
+  const quiz = store.getQuizById(params.quizId);
+  if (!quiz) throw new Error('Kuis tidak ditemukan.');
 
-  const mapRow = db.prepare(`SELECT * FROM game_maps WHERE id = ?`).get(params.mapId) as
-    | Record<string, unknown>
-    | undefined;
-  if (!mapRow) throw new Error('Peta permainan 3D tidak ditemukan.');
-  const map: GameMap = rowToGameMap(mapRow);
+  const map: GameMap | null = store.getMapById(params.mapId);
+  if (!map) throw new Error('Peta permainan 3D tidak ditemukan.');
 
   const questions: Question[] = [];
   for (const qId of quiz.questionIds) {
-    const qRow = db.prepare(`SELECT * FROM questions WHERE id = ?`).get(qId) as
-      | Record<string, unknown>
-      | undefined;
-    if (qRow) questions.push(rowToQuestion(qRow));
+    const q = store.getQuestionById(qId);
+    if (q) questions.push(q);
   }
   if (questions.length === 0) {
     throw new Error('Kuis belum memiliki soal. Tambahkan minimal 1 soal terlebih dahulu.');
@@ -168,7 +147,7 @@ export function createGameRoom(params: {
   }
 
   let code = generateRoomCode();
-  while (db.prepare(`SELECT 1 FROM game_rooms WHERE code = ?`).get(code)) {
+  while (store.hasRoomCode(code)) {
     code = generateRoomCode();
   }
 
@@ -185,6 +164,9 @@ export function createGameRoom(params: {
     status: 'lobby',
     settings: {
       ...params.settings,
+      stepsOnCorrect: Math.max(1, Number(params.settings.stepsOnCorrect ?? 2) || 2),
+      penaltyOnWrong: Math.max(0, Number(params.settings.penaltyOnWrong ?? 1) || 0),
+      specialTilesEnabled: params.settings.specialTilesEnabled ?? true,
       maxPlayers: Math.max(1, Math.min(60, params.settings.maxPlayers || 35)),
     },
     hostQuestionIndex: 0,
@@ -202,23 +184,9 @@ export function createGameRoom(params: {
     processedKeys: new Set(),
   };
 
-  db.prepare(
-    `INSERT INTO game_rooms (id, code, quiz_id, map_id, host_id, host_name, status, settings_json, state_json, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    state.id,
-    state.code,
-    state.quizId,
-    state.mapId,
-    state.hostId,
-    state.hostName,
-    state.status,
-    JSON.stringify(state.settings),
-    JSON.stringify({ state, playerTokens: [] }),
-    now,
-  );
-
+  store.insertRoom(state);
   activeRooms.set(code, activeRoom);
+
   return {
     room: state,
     questions: sanitizeQuestionsForClient(orderedQuestions, state.settings.hideAnswerKeys),
@@ -226,6 +194,8 @@ export function createGameRoom(params: {
 }
 
 export async function generateRoomQrDataUrl(joinUrl: string): Promise<string> {
+  const qrModule = await import('qrcode');
+  const QRCode = qrModule.default ?? qrModule;
   return QRCode.toDataURL(joinUrl, {
     width: 280,
     margin: 2,
@@ -585,27 +555,23 @@ export function submitPlayerAnswer(payload: AnswerSubmissionPayload): {
   }
 
   room.processedKeys.add(payload.idempotencyKey);
-  db.prepare(
-    `INSERT OR IGNORE INTO answer_attempts (
-      id, room_id, room_code, player_id, player_name, question_id, question_type,
-      submitted_answer_json, is_correct, pending_manual_review, points_awarded, elapsed_sec, idempotency_key, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    `att_${crypto.randomBytes(6).toString('hex')}`,
-    room.state.id,
-    room.state.code,
-    player.id,
-    player.name,
-    question.id,
-    question.type,
-    JSON.stringify(payload.answer),
-    grade.isCorrect ? 1 : 0,
-    grade.pendingManualReview ? 1 : 0,
-    move.pointsAwarded,
-    payload.elapsedSec,
-    payload.idempotencyKey,
-    new Date().toISOString(),
-  );
+  const store = getDataStore();
+  store.insertAnswerAttempt({
+    id: `att_${crypto.randomBytes(6).toString('hex')}`,
+    roomId: room.state.id,
+    roomCode: room.state.code,
+    playerId: player.id,
+    playerName: player.name,
+    questionId: question.id,
+    questionType: question.type,
+    submittedAnswerJson: JSON.stringify(payload.answer),
+    isCorrect: grade.isCorrect ? 1 : 0,
+    pendingManualReview: grade.pendingManualReview ? 1 : 0,
+    pointsAwarded: move.pointsAwarded,
+    elapsedSec: payload.elapsedSec,
+    idempotencyKey: payload.idempotencyKey,
+    createdAt: new Date().toISOString(),
+  });
 
   saveRoomStateToDb(room);
   broadcastRoomState(room.state.code);
@@ -640,7 +606,8 @@ export function submitPlayerAnswer(payload: AnswerSubmissionPayload): {
   };
 }
 
-export function attachWebSocketServer(server: HttpServer): void {
+export async function attachWebSocketServer(server: HttpServer): Promise<void> {
+  const { WebSocketServer } = await import('ws');
   wss = new WebSocketServer({ server, path: '/ws' });
 
   wss.on('connection', (ws) => {

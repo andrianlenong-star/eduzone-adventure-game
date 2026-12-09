@@ -204,9 +204,12 @@ export function evaluateMoveAndScore(input: MoveEvaluationInput): MoveEvaluation
   let consumedSecondChance = false;
   let message = '';
 
+  const safeStepsOnCorrect = Math.max(1, Number(settings.stepsOnCorrect ?? 2) || 2);
+  const safePenaltyOnWrong = Math.max(0, Number(settings.penaltyOnWrong ?? 1) || 0);
+
   if (grade.pendingManualReview) {
     pointsAwarded = Math.round(basePoints * 0.5);
-    stepsMoved = Math.max(1, Math.floor(settings.stepsOnCorrect / 2));
+    stepsMoved = Math.max(1, Math.floor(safeStepsOnCorrect / 2));
     message = 'Jawaban terbuka tersimpan dan menunggu penilaian guru.';
   } else if (grade.isCorrect) {
     let speedBonus = 0;
@@ -216,7 +219,7 @@ export function evaluateMoveAndScore(input: MoveEvaluationInput): MoveEvaluation
     }
     const streakBonus = Math.min(50, player.streak * 10);
     pointsAwarded = basePoints + speedBonus + streakBonus;
-    stepsMoved = settings.stepsOnCorrect;
+    stepsMoved = safeStepsOnCorrect;
 
     if (usedPowerUp === 'double_move') {
       stepsMoved *= 2;
@@ -238,7 +241,7 @@ export function evaluateMoveAndScore(input: MoveEvaluationInput): MoveEvaluation
       stepsMoved = 0;
       message = 'Kesempatan Kedua melindungimu dari penalti mundur!';
     } else {
-      stepsMoved = -Math.abs(settings.penaltyOnWrong);
+      stepsMoved = -Math.abs(safePenaltyOnWrong);
       message =
         stepsMoved < 0
           ? `Jawaban kurang tepat. Mundur ${Math.abs(stepsMoved)} petak.`
