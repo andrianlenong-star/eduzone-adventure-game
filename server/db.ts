@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import fs from 'fs';
 import path from 'path';
 import type {
   AchievementDef,
@@ -10,7 +11,21 @@ import type {
 } from '../src/shared/types';
 import { MAP_THEME_INFO } from '../src/shared/avatars';
 
-const DB_PATH = path.resolve(process.cwd(), 'eduzone.db');
+function resolveDatabasePath(): string {
+  if (process.env.EDUZONE_DB_PATH) return process.env.EDUZONE_DB_PATH;
+  const localPath = path.resolve(process.cwd(), 'eduzone.db');
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return '/tmp/eduzone.db';
+  }
+  try {
+    fs.accessSync(process.cwd(), fs.constants.W_OK);
+    return localPath;
+  } catch {
+    return '/tmp/eduzone.db';
+  }
+}
+
+const DB_PATH = resolveDatabasePath();
 export const db = new Database(DB_PATH);
 
 db.pragma('journal_mode = WAL');

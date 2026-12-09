@@ -248,12 +248,14 @@ export const MultiplayerArena: React.FC<MultiplayerArenaProps> = ({
     };
   }, [roomCode]);
 
-  // Real-time WebSocket connection with automatic reconnect + RPC response handling
+  // Real-time WebSocket connection with automatic reconnect + HTTP polling fallback
   useEffect(() => {
     if (!roomCode) return;
     let ws: WebSocket | null = null;
     let retryTimer: number | undefined;
     let closedByEffect = false;
+    let everConnected = false;
+    let failedAttempts = 0;
 
     const connect = () => {
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -261,6 +263,8 @@ export const MultiplayerArena: React.FC<MultiplayerArenaProps> = ({
       wsRef.current = ws;
 
       ws.onopen = () => {
+        everConnected = true;
+        failedAttempts = 0;
         setWsConnected(true);
         ws?.send(
           JSON.stringify({
@@ -305,7 +309,12 @@ export const MultiplayerArena: React.FC<MultiplayerArenaProps> = ({
         setWsConnected(false);
         if (wsRef.current === ws) wsRef.current = null;
         if (!closedByEffect) {
-          retryTimer = window.setTimeout(connect, 1800);
+          failedAttempts += 1;
+          // In HTTP-only serverless deployments (e.g. Vercel), stop retrying WS after 2 failed attempts and rely on HTTP polling
+          if (!everConnected && failedAttempts >= 2) {
+            return;
+          }
+          retryTimer = window.setTimeout(connect, everConnected ? 1800 : 2500);
         }
       };
     };
@@ -322,6 +331,34 @@ export const MultiplayerArena: React.FC<MultiplayerArenaProps> = ({
       wsRef.current = null;
     };
   }, [roomCode, isHost, isWhiteboard, playerId, playerToken]);
+
+  // HTTP polling fallback whenever WebSocket is not connected (e.g. serverless or strict school proxies)
+  useEffect(() => {
+    if (!roomCode || wsConnected || soloMode || isWhiteboard) return;
+    if (roomState?.status === 'ended') return;
+    let active = true;
+    const poll = async () => {
+      try {
+        const snap = await apiFetch<{ state: GameRoomState; questions: Question[] }>(
+          `/api/rooms/${roomCode}`,
+        );
+        if (!active) return;
+        setRoomState(snap.state);
+        if (snap.questions.length > 0) {
+          setQuestions(snap.questions);
+        }
+      } catch {
+        // ignore transient network errors during poll
+      }
+    };
+    const timer = window.setInterval(() => {
+      void poll();
+    }, 2500);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [roomCode, wsConnected, soloMode, isWhiteboard, roomState?.status]);
 
   // Reset per-question inputs when question changes
   useEffect(() => {
