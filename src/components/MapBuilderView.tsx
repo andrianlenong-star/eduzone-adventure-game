@@ -24,6 +24,7 @@ import {
   DEFAULT_PATH_SETTINGS,
   DEFAULT_TERRAIN_SETTINGS,
   DEFAULT_TILE_SETTINGS,
+  getEnvironmentImagePresentation,
   MAP_THEME_INFO,
 } from '../shared/avatars';
 import { evaluateMoveAndScore } from '../shared/gameRules';
@@ -623,13 +624,27 @@ export const MapBuilderView: React.FC<MapBuilderViewProps> = ({
                 }`}
               >
                 <div className="h-16 w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
-                  <img
-                    src={info.defaultEnvImageUrl}
-                    alt={preset.label}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                  />
+                  {(() => {
+                    const p = getEnvironmentImagePresentation(info.defaultEnvImageUrl);
+                    return (
+                      <img
+                        src={info.defaultEnvImageUrl}
+                        alt={preset.label}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        style={
+                          p.isStockFooterClipped
+                            ? {
+                                objectPosition: p.objectPosition,
+                                transformOrigin: 'center top',
+                                transform: `scale(${p.scaleBoost})`,
+                              }
+                            : undefined
+                        }
+                      />
+                    );
+                  })()}
                 </div>
                 <div className="p-2">
                   <div className="text-[11px] font-bold leading-tight line-clamp-2">
@@ -800,12 +815,28 @@ export const MapBuilderView: React.FC<MapBuilderViewProps> = ({
                 {/* Active Environment Preview Card */}
                 {environmentImageUrl && (
                   <div className="flex items-center gap-3 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
-                    <img
-                      src={environmentImageUrl}
-                      alt="Pratinjau lingkungan aktif"
-                      referrerPolicy="no-referrer"
-                      className="w-20 h-14 rounded-lg object-cover border border-slate-300 dark:border-slate-600 shrink-0"
-                    />
+                    <div className="w-20 h-14 rounded-lg overflow-hidden border border-slate-300 dark:border-slate-600 shrink-0">
+                      {(() => {
+                        const p = getEnvironmentImagePresentation(environmentImageUrl);
+                        return (
+                          <img
+                            src={environmentImageUrl}
+                            alt="Pratinjau lingkungan aktif"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                            style={
+                              p.isStockFooterClipped
+                                ? {
+                                    objectPosition: p.objectPosition,
+                                    transformOrigin: 'center top',
+                                    transform: `scale(${p.scaleBoost})`,
+                                  }
+                                : undefined
+                            }
+                          />
+                        );
+                      })()}
+                    </div>
                     <div className="min-w-0 flex-1 text-xs">
                       <div className="font-bold text-slate-800 dark:text-slate-100 truncate">
                         Latar Aktif: {environmentType === 'custom_upload' ? 'Gambar Unggahan Anda' : MAP_THEME_INFO[theme].label}
@@ -843,13 +874,29 @@ export const MapBuilderView: React.FC<MapBuilderViewProps> = ({
                             }}
                             className="w-full text-left"
                           >
-                            <img
-                              src={img.url}
-                              alt={img.name}
-                              loading="lazy"
-                              referrerPolicy="no-referrer"
-                              className="w-full h-14 object-cover"
-                            />
+                            <div className="w-full h-14 overflow-hidden">
+                              {(() => {
+                                const p = getEnvironmentImagePresentation(img.url);
+                                return (
+                                  <img
+                                    src={img.url}
+                                    alt={img.name}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer"
+                                    className="w-full h-full object-cover"
+                                    style={
+                                      p.isStockFooterClipped
+                                        ? {
+                                            objectPosition: p.objectPosition,
+                                            transformOrigin: 'center top',
+                                            transform: `scale(${p.scaleBoost})`,
+                                          }
+                                        : undefined
+                                    }
+                                  />
+                                );
+                              })()}
+                            </div>
                             <div className="px-1.5 py-1 text-[10px] font-medium truncate bg-white dark:bg-slate-800">
                               {img.name}
                             </div>
@@ -1690,13 +1737,29 @@ export const MapBuilderView: React.FC<MapBuilderViewProps> = ({
                       onClick={() => loadMapIntoEditor(m, false)}
                       className="flex items-center gap-3 min-w-0 flex-1 text-left"
                     >
-                      <img
-                        src={thumbSrc}
-                        alt={m.name}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="w-16 h-12 rounded-lg object-cover shrink-0 bg-slate-200 dark:bg-slate-800"
-                      />
+                      <div className="w-16 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-200 dark:bg-slate-800">
+                        {(() => {
+                          const p = getEnvironmentImagePresentation(thumbSrc);
+                          return (
+                            <img
+                              src={thumbSrc}
+                              alt={m.name}
+                              loading="lazy"
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                              style={
+                                p.isStockFooterClipped
+                                  ? {
+                                      objectPosition: p.objectPosition,
+                                      transformOrigin: 'center top',
+                                      transform: `scale(${p.scaleBoost})`,
+                                    }
+                                  : undefined
+                              }
+                            />
+                          );
+                        })()}
+                      </div>
                       <div className="min-w-0">
                         <div className="text-sm font-bold truncate">{m.name}</div>
                         <div className="text-[11px] text-slate-500 truncate">

@@ -114,10 +114,7 @@ export function terrainHeightAt(
     const streamDip = Math.exp(-Math.pow((x + 0.35 * z) / 3.8, 2));
     outerY = (rimT * 3.8 * rearVistaFlatten + noise * 0.65 * rimT) * reliefMult - streamDip * 0.9;
   } else if (theme === 'tropical') {
-    const seaSlope = smoothstep(-5, 15, x - z * 0.35);
-    outerY =
-      (rimT * 3.0 * (1 - seaSlope * 0.85) + noise * 0.45 * rimT) * reliefMult -
-      seaSlope * 0.75;
+    outerY = (rimT * 3.8 * rearVistaFlatten + noise * 0.72 * rimT) * reliefMult;
   } else if (theme === 'ocean') {
     outerY = -0.35 + (noise * 0.45 + Math.sin(x * 0.18) * 0.3) * rimT * reliefMult;
   } else if (theme === 'space') {
@@ -215,21 +212,22 @@ function buildCurvedCoconutPalm(
   return { group: g, crown };
 }
 
-function buildStylizedSeabird(
-  birdMat: THREE.Material,
+function buildCoralReefFish(
+  bodyMat: THREE.Material,
+  tailMat: THREE.Material,
   disposables: Array<{ dispose: () => void }>,
 ): THREE.Group {
-  const bird = new THREE.Group();
-  const wingGeo = new THREE.PlaneGeometry(0.55, 0.16);
-  const wL = new THREE.Mesh(wingGeo, birdMat);
-  wL.position.set(-0.24, 0, 0);
-  wL.rotation.z = 0.32;
-  const wR = new THREE.Mesh(wingGeo, birdMat);
-  wR.position.set(0.24, 0, 0);
-  wR.rotation.z = -0.32;
-  bird.add(wL, wR);
-  disposables.push(wingGeo);
-  return bird;
+  const fish = new THREE.Group();
+  const bodyGeo = new THREE.SphereGeometry(0.32, 10, 8);
+  bodyGeo.scale(1.45, 0.95, 0.52);
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  const tailGeo = new THREE.ConeGeometry(0.24, 0.34, 4);
+  tailGeo.rotateZ(-Math.PI / 2);
+  const tail = new THREE.Mesh(tailGeo, tailMat);
+  tail.position.set(-0.46, 0, 0);
+  fish.add(body, tail);
+  disposables.push(bodyGeo, tailGeo);
+  return fish;
 }
 
 export function buildRealisticEnvironment(
@@ -269,11 +267,11 @@ export function buildRealisticEnvironment(
     disposables.push(skyTex, skyGeo, skyMat);
   }
 
-  // 2) Panoramic 3D Horizon Cyclorama showcasing the uploaded/assigned 2D stylized cartoon art
+  // 2) Panoramic 3D Horizon Cyclorama showcasing the assigned landscape art
   if (environmentImageUrl) {
     const alphaFadeTex = createPanoramaFadeAlphaTexture();
-    const panoRadius = 60 * Math.max(0.6, Math.min(1.6, envSettings.scale));
-    const panoHeight = 36 * Math.max(0.65, Math.min(1.65, envSettings.scale));
+    const panoRadius = 48 * Math.max(0.65, Math.min(1.5, envSettings.scale));
+    const panoHeight = 34 * Math.max(0.7, Math.min(1.55, envSettings.scale));
     const panoGeo = new THREE.CylinderGeometry(
       panoRadius,
       panoRadius * 1.03,
@@ -286,32 +284,18 @@ export function buildRealisticEnvironment(
       color: 0xffffff,
       side: THREE.BackSide,
       transparent: true,
-      opacity: Math.max(0.62, Math.min(1.0, envSettings.horizonBlend + 0.3)),
+      opacity: Math.max(0.84, Math.min(1.0, envSettings.horizonBlend + 0.3)),
       alphaMap: alphaFadeTex,
       depthWrite: false,
       fog: false,
     });
     const panoMesh = new THREE.Mesh(panoGeo, panoMat);
-    panoMesh.position.y = panoHeight * 0.36 + envSettings.offsetY * 12;
+    panoMesh.position.y = panoHeight * 0.34 + envSettings.offsetY * 10;
     panoMesh.rotation.y = Math.PI + envSettings.offsetX * Math.PI * 2;
     boardGroup.add(panoMesh);
     disposables.push(alphaFadeTex, panoGeo, panoMat);
 
-    const horizonCropRatio =
-      theme === 'canyon_citadel'
-        ? 0.42
-        : theme === 'enchanted_glade'
-          ? 0.38
-          : theme === 'lantern_village' || theme === 'city'
-            ? 0.36
-            : theme === 'forest' || theme === 'science'
-              ? 0.72
-              : theme === 'ocean' || theme === 'tropical'
-                ? 0.62
-                : 0.75;
-
-    const cropMargins =
-      theme === 'tropical' ? { left: 0.14, right: 0.86, top: 0.14 } : undefined;
+    const horizonCropRatio = environmentImageUrl.includes('image_012fec61') ? 0.86 : 0.97;
 
     loadEnvironmentImageTexture(
       environmentImageUrl,
@@ -321,7 +305,7 @@ export function buildRealisticEnvironment(
         cloned.needsUpdate = true;
         cloned.wrapS = THREE.MirroredRepeatWrapping;
         cloned.wrapT = THREE.ClampToEdgeWrapping;
-        cloned.repeat.set(3, 1);
+        cloned.repeat.set(2, 1);
         cloned.offset.set(envSettings.offsetX, envSettings.offsetY * 0.2);
         panoMat.map = cloned;
         panoMat.needsUpdate = true;
@@ -329,17 +313,16 @@ export function buildRealisticEnvironment(
         onAsyncTextureReady();
       },
       horizonCropRatio,
-      cropMargins,
     );
   }
 
-  // 3) Hand-Painted Cel-Shaded Terrain
+  // 3) Grounded Landscape Terrain matching the attached visual themes
   const surfKind: PbrSurfaceKind =
     terrainSettings.surfaceStyle === 'sand'
       ? 'sand'
       : terrainSettings.surfaceStyle === 'stone'
         ? theme === 'canyon_citadel'
-          ? 'grass'
+          ? 'sand'
           : 'cobble'
         : terrainSettings.surfaceStyle === 'wood'
           ? 'wood'
@@ -349,33 +332,35 @@ export function buildRealisticEnvironment(
 
   const baseColor =
     theme === 'canyon_citadel'
-      ? '#d4b483'
-      : theme === 'enchanted_glade'
-        ? '#2f5e36'
-        : theme === 'lantern_village'
-          ? '#b89a72'
-          : theme === 'tropical'
-            ? '#f5e2ba'
+      ? '#d6b17e'
+      : theme === 'enchanted_glade' || theme === 'fantasy'
+        ? '#6ea832'
+        : theme === 'lantern_village' || theme === 'city'
+          ? '#8d7560'
+          : theme === 'tropical' || theme === 'science'
+            ? '#528f2d'
             : theme === 'ocean'
-              ? '#b9e8f5'
+              ? '#d6c7a9'
               : theme === 'space'
                 ? '#1e293b'
                 : theme === 'forest'
-                  ? '#558b2f'
+                  ? '#2f6b2f'
                   : info.groundColor;
 
   const accentColor =
     theme === 'canyon_citadel'
       ? '#a45b32'
-      : theme === 'enchanted_glade'
-        ? '#1b3d22'
-        : theme === 'tropical'
-          ? '#d6b47e'
-          : theme === 'ocean'
-            ? '#7dd3fc'
-            : theme === 'space'
-              ? '#38bdf8'
-              : '#2e6b21';
+      : theme === 'enchanted_glade' || theme === 'fantasy'
+        ? '#3f7d20'
+        : theme === 'lantern_village' || theme === 'city'
+          ? '#57473a'
+          : theme === 'tropical' || theme === 'science'
+            ? '#365314'
+            : theme === 'ocean'
+              ? '#94a3b8'
+              : theme === 'space'
+                ? '#38bdf8'
+                : '#14532d';
 
   const paintedTerrain = createPbrSurfacePair(surfKind, baseColor, accentColor, maxAniso, 22);
   const segs = isSoftwareGl ? 36 : 60;
@@ -391,27 +376,27 @@ export function buildRealisticEnvironment(
     const y = terrainHeightAt(x, z, theme, terrainSettings.relief, trackCoords);
     posAttr.setY(i, y);
 
-    if (theme === 'canyon_citadel') {
+    if (theme === 'canyon_citadel' || theme === 'math') {
       if (y < -0.25) _col.setHex(0xe8ca98);
-      else if (y > 2.1) _col.setHex(0xc86d3b);
+      else if (y > 1.8) _col.setHex(0xb8733d);
       else if (z > 1.5 && Math.abs(x) < 11) _col.setHex(0xdfc08e);
-      else _col.setHex(0x75a343);
-    } else if (theme === 'tropical') {
-      if (y < -0.15) _col.setHex(0x8be4ee);
-      else if (y > 1.1) _col.setHex(0x4c9436);
-      else _col.setHex(0xfcf0d2);
+      else _col.setHex(0x9b9158);
+    } else if (theme === 'tropical' || theme === 'science') {
+      if (y > 1.5) _col.setHex(0x3f6f21);
+      else _col.setHex(0x6da637);
     } else if (theme === 'ocean') {
       if (y < -0.1) _col.setHex(0x38bdf8);
-      else _col.setHex(0xe0f2fe);
-    } else if (theme === 'enchanted_glade') {
-      if (y > 1.6) _col.setHex(0x1b3a22);
-      else _col.setHex(0x3e6e3f);
-    } else if (theme === 'lantern_village') {
-      if (y > 1.6) _col.setHex(0x638444);
-      else _col.setHex(0xd6bf9a);
+      else _col.setHex(0xe5d8bd);
+    } else if (theme === 'enchanted_glade' || theme === 'fantasy') {
+      if (y > 3.2) _col.setHex(0xf1f5f9);
+      else if (y > 1.8) _col.setHex(0x64748b);
+      else _col.setHex(0x7cb342);
+    } else if (theme === 'lantern_village' || theme === 'city') {
+      if (y > 1.6) _col.setHex(0x1f4d3a);
+      else _col.setHex(0xa68b6b);
     } else if (theme === 'forest') {
-      if (y > 1.6) _col.setHex(0x3c6b29);
-      else _col.setHex(0x75a83b);
+      if (y > 1.6) _col.setHex(0x1e4d2b);
+      else _col.setHex(0x3b7a38);
     } else {
       _col.setHex(0xffffff);
     }
@@ -510,12 +495,12 @@ export function buildRealisticEnvironment(
       gradientMap: toonGradMap,
     });
 
-    const waterPainted = createPbrSurfacePair('water', '#0ea5e9', '#bae6fd', maxAniso, 8);
+    const waterPainted = createPbrSurfacePair('water', '#0d9488', '#5eead4', maxAniso, 8);
     const waterMat = new THREE.MeshToonMaterial({
       map: waterPainted.map,
       gradientMap: toonGradMap,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
     });
     animatedRefs.waterTextures.push(waterPainted.map);
 
@@ -692,14 +677,22 @@ export function buildRealisticEnvironment(
       },
     );
   } else if (theme === 'enchanted_glade') {
-    const shingle = createPbrSurfacePair('shingle', '#475569', '#293548', maxAniso, 3);
+    const shingle = createPbrSurfacePair('shingle', '#b45309', '#78350f', maxAniso, 3);
     const cobble = createPbrSurfacePair('cobble', '#94a3b8', '#64748b', maxAniso, 4);
+    const waterPainted = createPbrSurfacePair('water', '#0284c7', '#bae6fd', maxAniso, 8);
     const roofMat = new THREE.MeshToonMaterial({ map: shingle.map, gradientMap: toonGradMap });
     const stoneMat = new THREE.MeshToonMaterial({ map: cobble.map, gradientMap: toonGradMap });
+    const streamMat = new THREE.MeshToonMaterial({
+      map: waterPainted.map,
+      gradientMap: toonGradMap,
+      transparent: true,
+      opacity: 0.9,
+    });
+    animatedRefs.waterTextures.push(waterPainted.map);
     const windowMat = new THREE.MeshToonMaterial({
       color: 0xfef08a,
       emissive: 0xf59e0b,
-      emissiveIntensity: 1.4,
+      emissiveIntensity: 0.75,
       gradientMap: toonGradMap,
     });
     disposables.push(
@@ -709,12 +702,25 @@ export function buildRealisticEnvironment(
       cobble.map,
       cobble.normalMap,
       cobble.roughnessMap,
+      waterPainted.map,
+      waterPainted.normalMap,
+      waterPainted.roughnessMap,
       roofMat,
       stoneMat,
+      streamMat,
       windowMat,
     );
 
-    const cy = terrainHeightAt(-13.8, -12.2, theme, terrainSettings.relief, trackCoords);
+    // Clear alpine stream winding beside the wooden cabin
+    const creekGeo = new THREE.PlaneGeometry(5.2, 58, 6, 18);
+    creekGeo.rotateX(-Math.PI / 2);
+    const creekMesh = new THREE.Mesh(creekGeo, streamMat);
+    creekMesh.position.set(-4.5, -0.26, -12.5);
+    creekMesh.rotation.y = 0.42;
+    boardGroup.add(creekMesh);
+    disposables.push(creekGeo);
+
+    const cy = terrainHeightAt(12.2, -11.5, theme, terrainSettings.relief, trackCoords);
     const cottage = buildTimberCottage(
       barkMat,
       roofMat,
@@ -724,75 +730,22 @@ export function buildRealisticEnvironment(
       disposables,
       outlineMat,
     );
-    cottage.position.set(-13.8, cy - 0.14, -12.2);
-    cottage.rotation.y = 0.58;
+    cottage.position.set(12.2, cy - 0.14, -11.5);
+    cottage.rotation.y = -0.52;
     boardGroup.add(cottage);
-
-    const warmGlow = new THREE.PointLight(0xfbbf24, 3.6, 26);
-    warmGlow.position.set(-11.2, cy + 3.0, -9.8);
-    boardGroup.add(warmGlow);
 
     const pebbleGeo = new THREE.CylinderGeometry(0.42, 0.48, 0.08, 10);
     const pebbleMat = new THREE.MeshToonMaterial({ color: 0xe2e8f0, gradientMap: toonGradMap });
     for (let s = 0; s < 10; s++) {
-      const px = -11.4 + s * 0.78;
+      const px = 9.4 - s * 0.72;
       const pz = -9.6 + s * 0.42 + Math.sin(s * 0.7) * 0.35;
       const py = terrainHeightAt(px, pz, theme, terrainSettings.relief, trackCoords);
       const step = new THREE.Mesh(pebbleGeo, pebbleMat);
       step.position.set(px, py + 0.03, pz);
       step.scale.set(1.1 + (s % 2) * 0.2, 1, 0.88);
-      attachInkOutline(step, 0.05, outlineMat);
       boardGroup.add(step);
     }
     disposables.push(pebbleGeo, pebbleMat);
-
-    const signGroup = new THREE.Group();
-    const sPostGeo = new THREE.CylinderGeometry(0.11, 0.14, 2.1, 8);
-    const sBoardGeo = new THREE.BoxGeometry(1.15, 0.42, 0.12);
-    const signMat = new THREE.MeshToonMaterial({ color: 0x991b1b, gradientMap: toonGradMap });
-    const sPost = new THREE.Mesh(sPostGeo, barkMat);
-    sPost.position.y = 1.05;
-    const sBoard = new THREE.Mesh(sBoardGeo, signMat);
-    sBoard.position.set(0.32, 1.72, 0);
-    attachInkOutline(sBoard, 0.05, outlineMat);
-    const sy = terrainHeightAt(-7.6, -9.8, theme, terrainSettings.relief, trackCoords);
-    signGroup.add(sPost, sBoard);
-    signGroup.position.set(-7.6, sy - 0.05, -9.8);
-    signGroup.rotation.y = 0.45;
-    boardGroup.add(signGroup);
-    disposables.push(sPostGeo, sBoardGeo, signMat);
-
-    const capMat = new THREE.MeshToonMaterial({ color: 0xef4444, gradientMap: toonGradMap });
-    const stemMat = new THREE.MeshToonMaterial({ color: 0xfef3c7, gradientMap: toonGradMap });
-    const glowSporeMat = new THREE.MeshToonMaterial({
-      color: 0xfde047,
-      emissive: 0xf59e0b,
-      emissiveIntensity: 1.2,
-      gradientMap: toonGradMap,
-    });
-    disposables.push(capMat, stemMat, glowSporeMat);
-    for (let m = 0; m < 10; m++) {
-      const ang = (m / 10) * Math.PI * 2 + 0.3;
-      const dist = 13.8 + (m % 3) * 1.9;
-      const mx = Math.cos(ang) * dist;
-      const mz = Math.sin(ang) * dist;
-      const my = terrainHeightAt(mx, mz, theme, terrainSettings.relief, trackCoords);
-      const mush = new THREE.Group();
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 0.48, 8), stemMat);
-      st.position.y = 0.24;
-      const cp = new THREE.Mesh(
-        new THREE.SphereGeometry(0.38, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
-        capMat,
-      );
-      cp.position.y = 0.45;
-      attachInkOutline(cp, 0.06, outlineMat);
-      const sp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), glowSporeMat);
-      sp.position.set(0.48, 0.16, 0.22);
-      mush.add(st, cp, sp);
-      mush.position.set(mx, my - 0.04, mz);
-      boardGroup.add(mush);
-      disposables.push(st.geometry, cp.geometry, sp.geometry);
-    }
 
     addBotanicalGroveAndProps(
       boardGroup,
@@ -802,12 +755,12 @@ export function buildRealisticEnvironment(
       terrainHeightAt,
       barkMat,
       stoneMat,
-      Math.round(28 * densityMult),
+      Math.round(24 * densityMult),
       {
-        mid: '#226b3d',
-        highlight: '#4ade80',
-        shadow: '#0f2d1c',
-        flower: '#fb7185',
+        mid: '#4a9836',
+        highlight: '#a3e635',
+        shadow: '#1e5420',
+        flower: '#f43f5e',
       },
       maxAniso,
       isSoftwareGl,
@@ -815,7 +768,7 @@ export function buildRealisticEnvironment(
       {
         minRadius: 12.5,
         maxRadius: 27.5,
-        grassCount: Math.round(44 * densityMult),
+        grassCount: Math.round(52 * densityMult),
         toonGradMap,
         outlineMat,
       },
@@ -957,16 +910,7 @@ export function buildRealisticEnvironment(
       },
     );
   } else if (theme === 'tropical') {
-    const waterPainted = createPbrSurfacePair('water', '#06b6d4', '#cffafe', maxAniso, 10);
-    const oceanMat = new THREE.MeshToonMaterial({
-      map: waterPainted.map,
-      gradientMap: toonGradMap,
-      transparent: true,
-      opacity: 0.9,
-    });
-    animatedRefs.waterTextures.push(waterPainted.map);
-
-    const rockPainted = createPbrSurfacePair('sandstone', '#9a6842', '#603b22', maxAniso, 4);
+    const rockPainted = createPbrSurfacePair('sandstone', '#78716c', '#44403c', maxAniso, 4);
     const rockMat = new THREE.MeshToonMaterial({ map: rockPainted.map, gradientMap: toonGradMap });
     const leafTex = createTropicalFrondClusterTexture('#4da432', '#bef264', '#166534', maxAniso);
     const frondMat = new THREE.MeshToonMaterial({
@@ -977,10 +921,6 @@ export function buildRealisticEnvironment(
       gradientMap: toonGradMap,
     });
     disposables.push(
-      waterPainted.map,
-      waterPainted.normalMap,
-      waterPainted.roughnessMap,
-      oceanMat,
       rockPainted.map,
       rockPainted.normalMap,
       rockPainted.roughnessMap,
@@ -989,58 +929,34 @@ export function buildRealisticEnvironment(
       frondMat,
     );
 
-    const seaGeo = new THREE.PlaneGeometry(126, 126, 16, 16);
-    seaGeo.rotateX(-Math.PI / 2);
-    const seaMesh = new THREE.Mesh(seaGeo, oceanMat);
-    seaMesh.position.y = -0.28;
-    boardGroup.add(seaMesh);
-    disposables.push(seaGeo);
-
-    // Bold stylized white seafoam wave curve hugging the sandy cove
-    const foamGeo = new THREE.PlaneGeometry(58, 1.85, 18, 1);
-    foamGeo.rotateX(-Math.PI / 2);
-    const fPos = foamGeo.attributes.position;
-    for (let i = 0; i < fPos.count; i++) {
-      const fx = fPos.getX(i);
-      fPos.setZ(i, fPos.getZ(i) + Math.sin(fx * 0.25) * 0.95);
-    }
-    const foamMat = new THREE.MeshBasicMaterial({
-      color: 0xe0f2fe,
+    // Golden sunbeams filtering through lush tropical palms & ferns (matching image_2073a113.png)
+    const beamTex = createSunbeamTexture('#fef08a');
+    const beamMat = new THREE.MeshBasicMaterial({
+      map: beamTex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.4,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
     });
-    const foamMesh = new THREE.Mesh(foamGeo, foamMat);
-    foamMesh.position.set(11.5, -0.25, -2.5);
-    foamMesh.rotation.y = -1.24;
-    boardGroup.add(foamMesh);
-    disposables.push(foamGeo, foamMat);
-
-    // Coastal sandstone headland + lush foliage mound + broad banana/tropical leaf fans
-    const headlandRock = new THREE.Mesh(createStratifiedCliffGeometry(5.2, 3.6, 4.4), rockMat);
-    headlandRock.position.set(-14.2, -0.2, -13.2);
-    attachInkOutline(headlandRock, 0.025, outlineMat);
-    const headlandBush = new THREE.Mesh(
-      createWeatheredBoulderGeometry(4.0, 2.7, 0.55),
-      new THREE.MeshToonMaterial({ color: 0x4ca634, gradientMap: toonGradMap }),
-    );
-    headlandBush.position.set(-14.0, 3.4, -13.2);
-    boardGroup.add(headlandRock, headlandBush);
-    disposables.push(
-      headlandRock.geometry,
-      headlandBush.geometry,
-      headlandBush.material as THREE.Material,
-    );
+    const beamGeo = new THREE.PlaneGeometry(5.5, 20);
+    for (let b = 0; b < 3; b++) {
+      const beam = new THREE.Mesh(beamGeo, beamMat);
+      beam.position.set(-6 + b * 6, 8, -11);
+      beam.rotation.z = -0.25;
+      boardGroup.add(beam);
+    }
+    disposables.push(beamTex, beamMat, beamGeo);
 
     const palmSpots: Array<[number, number, number, number]> = [
-      [-13.8, -10.5, 6.2, 1.35],
-      [-16.2, 4.2, 5.4, 0.9],
-      [13.8, -10.0, 6.8, -1.25],
-      [13.2, 10.2, 5.6, -1.0],
-      [-10.5, 13.5, 5.2, 0.85],
+      [-14.2, -10.5, 7.2, 1.15],
+      [-16.2, 4.2, 6.4, 0.9],
+      [13.8, -10.0, 7.6, -1.15],
+      [13.2, 10.2, 6.2, -1.0],
+      [-10.5, 13.5, 5.8, 0.85],
     ];
     for (const [px, pz, h, lean] of palmSpots) {
-      const py = Math.max(-0.15, terrainHeightAt(px, pz, theme, terrainSettings.relief, trackCoords));
+      const py = terrainHeightAt(px, pz, theme, terrainSettings.relief, trackCoords);
       const { group, crown } = buildCurvedCoconutPalm(
         barkMat,
         frondMat,
@@ -1057,29 +973,43 @@ export function buildRealisticEnvironment(
       animatedRefs.palmCrowns.push(crown);
     }
 
-    // Broad arching tropical banana leaf clusters along left sandy shoreline (matching attached beach art)
-    for (let f = 0; f < 10; f++) {
-      const ang = (f / 10) * Math.PI * 2 + 0.3;
-      const dist = 13.2 + (f % 3) * 2.5;
+    for (let f = 0; f < 14; f++) {
+      const ang = (f / 14) * Math.PI * 2 + 0.3;
+      const dist = 12.6 + (f % 4) * 2.4;
       const fx = Math.cos(ang) * dist;
       const fz = Math.sin(ang) * dist;
       const fy = terrainHeightAt(fx, fz, theme, terrainSettings.relief, trackCoords);
-      if (fy > -0.15) {
-        const fan = buildTropicalLeafFan(frondMat, 0.85 + (f % 3) * 0.2, disposables);
-        fan.position.set(fx, fy - 0.08, fz);
-        boardGroup.add(fan);
-      }
+      const fan = buildTropicalLeafFan(frondMat, 0.95 + (f % 3) * 0.22, disposables);
+      fan.position.set(fx, fy - 0.08, fz);
+      boardGroup.add(fan);
     }
 
-    // Stylized gliding seagulls silhouette high over cove
-    const birdMat = new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide });
-    disposables.push(birdMat);
-    for (let b = 0; b < 5; b++) {
-      const bird = buildStylizedSeabird(birdMat, disposables);
-      bird.position.set(-8 + b * 4.2, 12.5 + (b % 2) * 1.4, -17 - b * 1.2);
-      bird.rotation.y = 0.25;
-      boardGroup.add(bird);
-    }
+    addBotanicalGroveAndProps(
+      boardGroup,
+      theme,
+      terrainSettings.relief,
+      trackCoords,
+      terrainHeightAt,
+      barkMat,
+      rockMat,
+      Math.round(24 * densityMult),
+      {
+        mid: '#4d9e34',
+        highlight: '#bef264',
+        shadow: '#166534',
+        flower: '#fb923c',
+      },
+      maxAniso,
+      isSoftwareGl,
+      disposables,
+      {
+        minRadius: 12.8,
+        maxRadius: 27.5,
+        grassCount: Math.round(52 * densityMult),
+        toonGradMap,
+        outlineMat,
+      },
+    );
   } else if (theme === 'ocean') {
     const waterPainted = createPbrSurfacePair('water', '#0284c7', '#bae6fd', maxAniso, 10);
     const lagoonMat = new THREE.MeshToonMaterial({
@@ -1177,6 +1107,26 @@ export function buildRealisticEnvironment(
         kelp.position.set(cx + 0.8, cy - 0.1, cz - 0.6);
         boardGroup.add(kelp);
       }
+    }
+
+    // Colorful tropical reef fish swimming around the coral clusters (matching image_95183fb5.png)
+    const fishColors = [0xf97316, 0xfacc15, 0xec4899, 0x38bdf8];
+    for (let f = 0; f < 8; f++) {
+      const fMat = new THREE.MeshToonMaterial({
+        color: fishColors[f % fishColors.length],
+        gradientMap: toonGradMap,
+      });
+      const tMat = new THREE.MeshToonMaterial({
+        color: 0xfef3c7,
+        gradientMap: toonGradMap,
+      });
+      const fish = buildCoralReefFish(fMat, tMat, disposables);
+      const ang = (f / 8) * Math.PI * 2 + 0.4;
+      const dist = 10.5 + (f % 3) * 3.4;
+      fish.position.set(Math.cos(ang) * dist, 1.4 + (f % 3) * 0.9, Math.sin(ang) * dist);
+      fish.rotation.y = -ang + Math.PI / 2;
+      boardGroup.add(fish);
+      disposables.push(fMat, tMat);
     }
   } else if (theme === 'forest') {
     const stone = createPbrSurfacePair('sandstone', '#9a6b48', '#603b22', maxAniso, 4);
@@ -1703,9 +1653,9 @@ export function buildRealisticEnvironment(
     );
   }
 
-  // 6) Ambient Floating Firefly / Dust Particles on GPU devices
+  // 6) Ambient Floating Firefly / Dust / Bubble Particles on GPU devices
   if (!isSoftwareGl && decorDensity !== 'minimal') {
-    const pCount = theme === 'enchanted_glade' ? 75 : 40;
+    const pCount = theme === 'lantern_village' || theme === 'ocean' ? 65 : 38;
     const pPositions = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
       const ang = (i * 2.39996) % (Math.PI * 2);
@@ -1718,11 +1668,11 @@ export function buildRealisticEnvironment(
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
     const glowTex = createSoftGlowTexture();
     const pMat = new THREE.PointsMaterial({
-      size: theme === 'enchanted_glade' ? 0.55 : 0.34,
+      size: theme === 'lantern_village' ? 0.52 : 0.34,
       map: glowTex,
       color:
-        theme === 'enchanted_glade'
-          ? 0xfde047
+        theme === 'lantern_village' || theme === 'city'
+          ? 0xfb923c
           : theme === 'ocean'
             ? 0xe0f2fe
             : 0xfef3c7,

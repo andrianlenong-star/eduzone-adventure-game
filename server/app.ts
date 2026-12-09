@@ -343,7 +343,6 @@ export function createApiApp(): express.Express {
           ? 'Gemini Multimodal OCR'
           : 'Memerlukan GEMINI_API_KEY untuk gambar pindai',
       },
-      supabaseMigrationPath: '/supabase/migrations/001_eduzone_schema.sql',
       appUrl: process.env.APP_URL || '',
     });
   });

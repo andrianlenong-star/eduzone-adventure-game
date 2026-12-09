@@ -23,7 +23,7 @@ interface PortalLandingProps {
 
 const HERO_THEME_CHOICES: Array<{ theme: GameMapTheme; label: string }> = [
   { theme: 'canyon_citadel', label: 'Ngarai Benteng' },
-  { theme: 'enchanted_glade', label: 'Pondok Senja' },
+  { theme: 'enchanted_glade', label: 'Pondok Gunung' },
   { theme: 'lantern_village', label: 'Desa Lentera' },
   { theme: 'forest', label: 'Hutan Rimba' },
   { theme: 'tropical', label: 'Pulau Tropis' },
@@ -357,9 +357,9 @@ export const PortalLanding: React.FC<PortalLandingProps> = ({
             </div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
               <Gamepad2 className="w-5 h-5 text-amber-600 mb-3" />
-              <h2 className="font-bold text-base mb-1">11 Dunia Kartun 3D &amp; 2D</h2>
+              <h2 className="font-bold text-base mb-1">11 Dunia Peta 3D &amp; 2D</h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Termasuk Ngarai Benteng &amp; Air Terjun, Pondok Rimba Senja, dan Desa Lentera Pegunungan bergaya 2D stylized cartoon art lengkap dengan 24 avatar.
+                Termasuk Ngarai Benteng, Pondok Lembah Gunung, Desa Lentera, Hutan Rimba, Pulau Tropis, dan Terumbu Karang lengkap dengan 24 avatar.
               </p>
             </div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">

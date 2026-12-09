@@ -1334,6 +1334,14 @@ class PureMemoryDataStore implements DataStore {
           for (const sm of empty.maps) {
             if (!mIds.has(sm.id)) merged.maps.push(sm);
           }
+          for (const m of merged.maps) {
+            if (m.teacherId === 'system' && (m.environmentType ?? 'builtin') === 'builtin') {
+              const info = MAP_THEME_INFO[m.theme] ?? MAP_THEME_INFO.fantasy;
+              m.environmentImageUrl = info.defaultEnvImageUrl;
+              m.description = info.description;
+              m.category = info.category;
+            }
+          }
           const qzIds = new Set(merged.quizzes.map((z) => z.id));
           for (const sz of empty.quizzes) {
             if (!qzIds.has(sz.id)) merged.quizzes.push(sz);

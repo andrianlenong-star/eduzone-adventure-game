@@ -116,10 +116,9 @@ export const TeacherWorkspace: React.FC<TeacherWorkspaceProps> = ({
   const [geminiConfigured, setGeminiConfigured] = useState(false);
   const [healthInfo, setHealthInfo] = useState<{
     ok: boolean;
-    database: { engine: string; ok: boolean };
-    gemini: { configured: boolean };
-    ocr: { configured: boolean; note: string };
-    supabaseMigration: string;
+    runtime?: string;
+    database: { engine: string; connected: boolean; questionsCount?: number; mapsCount?: number };
+    ai?: { geminiConfigured: boolean; ocrMode: string };
   } | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
@@ -198,10 +197,9 @@ export const TeacherWorkspace: React.FC<TeacherWorkspaceProps> = ({
         }>('/api/analytics'),
         apiFetch<{
           ok: boolean;
-          database: { engine: string; ok: boolean };
-          gemini: { configured: boolean };
-          ocr: { configured: boolean; note: string };
-          supabaseMigration: string;
+          runtime?: string;
+          database: { engine: string; connected: boolean; questionsCount?: number; mapsCount?: number };
+          ai?: { geminiConfigured: boolean; ocrMode: string };
         }>('/api/health').catch(() => null),
       ]);
       setGeminiConfigured(statusRes.geminiConfigured);
@@ -1432,9 +1430,11 @@ export const TeacherWorkspace: React.FC<TeacherWorkspaceProps> = ({
                 <h2 className="text-sm font-bold">Status Integrasi &amp; Kesehatan Sistem</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                    <div className="font-semibold">Database Lokal</div>
+                    <div className="font-semibold">Penyimpanan Data</div>
                     <div className="text-slate-600 dark:text-slate-300 mt-0.5">
-                      {healthInfo?.database.ok ? 'SQLite Aktif & Siap' : 'SQLite Lokal Aktif'}
+                      {healthInfo?.database?.connected
+                        ? `${healthInfo.database.engine} — Aktif & Siap`
+                        : 'Penyimpanan Lokal Aktif'}
                     </div>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
@@ -1452,9 +1452,9 @@ export const TeacherWorkspace: React.FC<TeacherWorkspaceProps> = ({
                     </div>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                    <div className="font-semibold">Skema Migrasi Supabase</div>
-                    <div className="text-slate-600 dark:text-slate-300 mt-0.5 font-mono break-all">
-                      {healthInfo?.supabaseMigration ?? 'supabase/migrations/001_eduzone_schema.sql'}
+                    <div className="font-semibold">Mode Runtime &amp; Hosting</div>
+                    <div className="text-slate-600 dark:text-slate-300 mt-0.5">
+                      {healthInfo?.runtime ?? 'Mandiri Siap Pakai (AI Studio / Vercel / Node.js)'}
                     </div>
                   </div>
                 </div>

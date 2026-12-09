@@ -1,5 +1,9 @@
 import React, { useMemo } from 'react';
-import { MAP_THEME_INFO, resolveMapSettings } from '../shared/avatars';
+import {
+  getEnvironmentImagePresentation,
+  MAP_THEME_INFO,
+  resolveMapSettings,
+} from '../shared/avatars';
 import { generateTrackCoordinates } from '../shared/gameRules';
 import type { GameMap, RoomPlayer, SpecialTileType } from '../shared/types';
 import { AvatarGraphic } from './AvatarGraphic';
@@ -51,6 +55,7 @@ export const Board2DFallback: React.FC<Board2DFallbackProps> = React.memo(({
 }) => {
   const theme = MAP_THEME_INFO[map.theme] ?? MAP_THEME_INFO.fantasy;
   const resolved = resolveMapSettings(map);
+  const imgPres = getEnvironmentImagePresentation(resolved.environmentImageUrl);
 
   const { projectedTiles, svgPath } = useMemo(() => {
     const raw = generateTrackCoordinates(map.tileCount, map.trackShape, {
@@ -114,12 +119,12 @@ export const Board2DFallback: React.FC<Board2DFallbackProps> = React.memo(({
 
   const lightingTint =
     resolved.lightingSettings.preset === 'twilight'
-      ? 'from-slate-950/60 via-slate-900/20 to-amber-950/35'
+      ? 'from-slate-950/45 via-transparent to-amber-950/25'
       : resolved.lightingSettings.preset === 'cosmic'
-        ? 'from-indigo-950/65 via-slate-900/25 to-indigo-950/45'
+        ? 'from-indigo-950/45 via-transparent to-indigo-950/30'
         : resolved.lightingSettings.preset === 'golden_hour'
-          ? 'from-sky-900/25 via-transparent to-amber-900/25'
-          : 'from-slate-950/35 via-transparent to-slate-950/25';
+          ? 'from-sky-900/15 via-transparent to-amber-900/15'
+          : 'from-slate-950/15 via-transparent to-slate-950/15';
 
   const compactTiles = map.tileCount > 34;
 
@@ -128,7 +133,7 @@ export const Board2DFallback: React.FC<Board2DFallbackProps> = React.memo(({
       data-testid="board-2d-fallback"
       className="w-full rounded-xl border-2 border-slate-900 dark:border-slate-700 bg-slate-900 overflow-hidden shadow-sm"
     >
-      {/* Full-Bleed 2D Stylized Cartoon Adventure Map Stage */}
+      {/* Full-Bleed 2D Adventure Map Stage */}
       <div className={`relative w-full ${heightClass} overflow-hidden select-none`}>
         {resolved.environmentImageUrl && (
           <img
@@ -137,8 +142,11 @@ export const Board2DFallback: React.FC<Board2DFallbackProps> = React.memo(({
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300"
             style={{
-              objectPosition: `${50 + resolved.environmentSettings.offsetX * 40}% ${50 - resolved.environmentSettings.offsetY * 40}%`,
-              transform: `scale(${Math.max(1, resolved.environmentSettings.scale)})`,
+              objectPosition: imgPres.isStockFooterClipped
+                ? imgPres.objectPosition
+                : `${50 + resolved.environmentSettings.offsetX * 40}% ${50 - resolved.environmentSettings.offsetY * 40}%`,
+              transformOrigin: imgPres.isStockFooterClipped ? 'center top' : 'center center',
+              transform: `scale(${Math.max(imgPres.scaleBoost, resolved.environmentSettings.scale)})`,
             }}
           />
         )}

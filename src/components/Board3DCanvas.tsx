@@ -733,39 +733,41 @@ export const Board3DCanvas: React.FC<Board3DCanvasProps> = React.memo(
         const intMult = Math.max(0.55, Math.min(1.85, lightingSettings.intensity));
 
         if (lightingSettings.preset === 'cosmic' || curMap.theme === 'space') {
-          scene.environmentIntensity = 0.12;
-          hemiLight.color.setHex(0x818cf8);
-          hemiLight.groundColor.setHex(0x1e1b4b);
-          hemiLight.intensity = 0.55 * intMult;
-          keyLight.color.setHex(0xe0f2fe);
-          keyLight.intensity = 1.2 * intMult;
-        } else if (lightingSettings.preset === 'twilight' || curMap.theme === 'enchanted_glade') {
           scene.environmentIntensity = 0.14;
-          hemiLight.color.setHex(0x94a3b8);
-          hemiLight.groundColor.setHex(0x14281d);
-          hemiLight.intensity = 0.58 * intMult;
+          hemiLight.color.setHex(0x818cf8);
+          hemiLight.groundColor.setHex(0x134e4a);
+          hemiLight.intensity = 0.62 * intMult;
           keyLight.color.setHex(0xfde68a);
           keyLight.intensity = 1.15 * intMult;
+        } else if (lightingSettings.preset === 'twilight' || curMap.theme === 'lantern_village' || curMap.theme === 'city') {
+          scene.environmentIntensity = 0.16;
+          hemiLight.color.setHex(0x5eead4);
+          hemiLight.groundColor.setHex(0x1c1917);
+          hemiLight.intensity = 0.65 * intMult;
+          keyLight.color.setHex(0xfdba74);
+          keyLight.intensity = 1.25 * intMult;
         } else if (lightingSettings.preset === 'golden_hour') {
-          scene.environmentIntensity = 0.18;
+          scene.environmentIntensity = 0.2;
           hemiLight.color.setHex(0xfef3c7);
-          hemiLight.groundColor.setHex(0x3f6212);
-          hemiLight.intensity = 0.72 * intMult;
+          hemiLight.groundColor.setHex(0x65a30d);
+          hemiLight.intensity = 0.78 * intMult;
           keyLight.color.setHex(0xffedd5);
-          keyLight.intensity = 1.38 * intMult;
+          keyLight.intensity = 1.42 * intMult;
         } else {
-          scene.environmentIntensity = 0.18;
+          scene.environmentIntensity = 0.2;
           hemiLight.color.setHex(0xe0f2fe);
-          hemiLight.groundColor.setHex(0x334155);
-          hemiLight.intensity = 0.72 * intMult;
+          hemiLight.groundColor.setHex(0x3f6212);
+          hemiLight.intensity = 0.78 * intMult;
           keyLight.color.setHex(0xfffbeb);
-          keyLight.intensity = 1.32 * intMult;
+          keyLight.intensity = 1.38 * intMult;
         }
 
         const toonGradMap = createToonGradientMap();
         const outlineMat = new THREE.MeshBasicMaterial({
           color: 0x1e1b18,
           side: THREE.BackSide,
+          transparent: true,
+          opacity: 0.16,
         });
         disposables.push(toonGradMap, outlineMat);
 

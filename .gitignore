@@ -6,3 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
+eduzone.db*
+.playwright-cli/

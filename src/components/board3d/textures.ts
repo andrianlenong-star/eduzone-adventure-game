@@ -35,8 +35,8 @@ function maxAnisoClamp(val: number): number {
  * vibrant 2D stylized cartoon art shading bands instead of muddy plastic gradients.
  */
 export function createToonGradientMap(): THREE.DataTexture {
-  const bands = new Uint8Array([92, 156, 214, 255]);
-  const tex = new THREE.DataTexture(bands, 4, 1, THREE.RedFormat);
+  const bands = new Uint8Array([118, 162, 204, 234, 255]);
+  const tex = new THREE.DataTexture(bands, 5, 1, THREE.RedFormat);
   tex.minFilter = THREE.NearestFilter;
   tex.magFilter = THREE.NearestFilter;
   tex.generateMipmaps = false;
@@ -734,25 +734,30 @@ export function createSkyGradientTexture(
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
 
-  if (lightingPreset === 'cosmic' || theme === 'space') {
+  if (theme === 'ocean') {
+    grad.addColorStop(0, '#0c4a6e');
+    grad.addColorStop(0.35, '#0284c7');
+    grad.addColorStop(0.7, '#06b6d4');
+    grad.addColorStop(1, '#a5f3fc');
+  } else if (lightingPreset === 'cosmic' || theme === 'space') {
     grad.addColorStop(0, '#020617');
     grad.addColorStop(0.45, '#0f172a');
-    grad.addColorStop(0.8, '#1e1b4b');
-    grad.addColorStop(1, '#4338ca');
-  } else if (lightingPreset === 'twilight' || theme === 'enchanted_glade') {
-    grad.addColorStop(0, '#09111f');
-    grad.addColorStop(0.46, '#17253b');
-    grad.addColorStop(0.78, '#264446');
-    grad.addColorStop(1, '#f59e0b');
+    grad.addColorStop(0.8, '#134e4a');
+    grad.addColorStop(1, '#ea580c');
+  } else if (lightingPreset === 'twilight' || theme === 'lantern_village' || theme === 'city') {
+    grad.addColorStop(0, '#041418');
+    grad.addColorStop(0.45, '#0f2933');
+    grad.addColorStop(0.78, '#134e4a');
+    grad.addColorStop(1, '#c2410c');
   } else if (lightingPreset === 'golden_hour') {
-    grad.addColorStop(0, '#0284c7');
-    grad.addColorStop(0.46, '#38bdf8');
-    grad.addColorStop(0.76, '#bae6fd');
-    grad.addColorStop(1, '#fed7aa');
+    grad.addColorStop(0, '#0ea5e9');
+    grad.addColorStop(0.42, '#7dd3fc');
+    grad.addColorStop(0.75, '#fef3c7');
+    grad.addColorStop(1, '#fdba74');
   } else {
-    grad.addColorStop(0, '#0284c7');
-    grad.addColorStop(0.5, '#38bdf8');
-    grad.addColorStop(0.84, '#bae6fd');
+    grad.addColorStop(0, '#1d4ed8');
+    grad.addColorStop(0.42, '#38bdf8');
+    grad.addColorStop(0.78, '#bae6fd');
     grad.addColorStop(1, '#f0f9ff');
   }
 
@@ -769,11 +774,11 @@ export function createPanoramaFadeAlphaTexture(): THREE.CanvasTexture {
   canvas.height = 256;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#000000');
-  grad.addColorStop(0.12, '#b8b8b8');
-  grad.addColorStop(0.26, '#ffffff');
-  grad.addColorStop(0.86, '#ffffff');
-  grad.addColorStop(0.96, '#7a7a7a');
+  grad.addColorStop(0, '#303030');
+  grad.addColorStop(0.1, '#d8d8d8');
+  grad.addColorStop(0.22, '#ffffff');
+  grad.addColorStop(0.88, '#ffffff');
+  grad.addColorStop(0.97, '#8a8a8a');
   grad.addColorStop(1, '#080808');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 16, 256);

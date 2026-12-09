@@ -154,7 +154,7 @@ export const AiGeneratorView: React.FC<AiGeneratorViewProps> = ({
         <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-sm text-amber-900 dark:text-amber-200">
           <p className="font-semibold mb-1">Status Integrasi Gemini: Belum Dikonfigurasi</p>
           <p className="text-xs">
-            Untuk mengaktifkan AI Question Generator, tambahkan secret <code className="font-mono">GEMINI_API_KEY</code> pada panel <strong>Settings &gt; Secrets</strong> di Google AI Studio. Aplikasi tetap menjaga integritas dengan tidak mengganti respons AI menggunakan soal palsu.
+            Untuk mengaktifkan AI Question Generator, tambahkan <code className="font-mono">GEMINI_API_KEY</code> pada <strong>Settings &gt; Secrets</strong> (AI Studio) atau <strong>Environment Variables</strong> (Vercel). Fitur lain termasuk impor dokumen PDF/DOCX/XLSX/CSV tetap berjalan penuh tanpa AI key.
           </p>
         </div>
       )}

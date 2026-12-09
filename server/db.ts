@@ -469,15 +469,15 @@ function seedSqliteInitialData(db: SqliteDatabaseLike): void {
   }
 
   const systemMaps = db
-    .prepare(`SELECT id, theme FROM game_maps WHERE teacher_id = 'system'`)
-    .all() as Array<{ id: string; theme: string }>;
+    .prepare(`SELECT id, theme, environment_type FROM game_maps WHERE teacher_id = 'system'`)
+    .all() as Array<{ id: string; theme: string; environment_type?: string }>;
   const updateSysMap = db.prepare(`
     UPDATE game_maps
-    SET description = CASE WHEN COALESCE(description, '') = '' THEN ? ELSE description END,
-        category = CASE WHEN COALESCE(category, '') = '' OR category = 'Umum' THEN ? ELSE category END,
+    SET description = ?,
+        category = ?,
         environment_image_url = CASE
+          WHEN COALESCE(environment_type, 'builtin') = 'builtin' THEN ?
           WHEN COALESCE(environment_image_url, '') = '' THEN ?
-          WHEN id = 'map_ocean_1' AND environment_image_url = '/assets/aistudio/images__1__fb43ecc0.jpeg' THEN ?
           ELSE environment_image_url
         END,
         environment_type = CASE WHEN COALESCE(environment_type, '') = '' THEN 'builtin' ELSE environment_type END
